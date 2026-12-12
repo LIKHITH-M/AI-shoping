@@ -12,17 +12,17 @@ const CheckoutPopup = ({ show, handleClose, cartItems, totalPrice, handleCheckou
       <Modal.Body>
         <div className="checkout-items">
           {cartItems.map((item) => (
-            <div key={item.id} className="checkout-item" style={{ display: 'flex', marginBottom: '10px' }}>
-              <img src={item.imageUrl} alt={item.name} className="cart-item-image" style={{ width: '150px', marginRight: '10px' }} />
+            <div key={item.productId ?? item.id} className="checkout-item" style={{ display: 'flex', marginBottom: '10px' }}>
+              <img src={item.imageUrl} alt={item.productName || item.name} className="cart-item-image" style={{ width: '150px', marginRight: '10px' }} />
               <div>
-                <b><p>{item.name}</p></b>
+                <b><p>{item.productName || item.name}</p></b>
                 <p>Quantity: {item.quantity}</p>
-                <p>Price: ${item.price * item.quantity}</p>
+                <p>Price: ₹{(Number(item.price) || 0) * item.quantity}</p>
               </div>
             </div>
           ))}
           <div >
-            <h5 style={{color:'black' , display:'flex',justifyContent:'center',fontSize:'1.3rem', fontWeight:'bold'}} >Total: ${totalPrice}</h5>
+            <h5 style={{color:'black' , display:'flex',justifyContent:'center',fontSize:'1.3rem', fontWeight:'bold'}} >Total: ₹{totalPrice}</h5>
           </div>
         </div>
       </Modal.Body>

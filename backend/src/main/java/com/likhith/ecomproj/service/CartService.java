@@ -82,6 +82,18 @@ public class CartService {
     }
 
     @Transactional
+    public CartItem updateQuantity(String username, int productId, int quantity) {
+        Optional<CartItem> existing = cartItemRepo.findByUsernameAndProductId(username, productId);
+        if (existing.isEmpty()) {
+            return null;
+        }
+        CartItem item = existing.get();
+        item.setQuantity(Math.max(quantity, 1));
+        log.info("Cart quantity updated: user={}, product={}, newQty={}", username, productId, item.getQuantity());
+        return cartItemRepo.save(item);
+    }
+
+    @Transactional
     public void removeItem(String username, int productId) {
         cartItemRepo.deleteByUsernameAndProductId(username, productId);
         log.info("Cart item removed: user={}, product={}", username, productId);

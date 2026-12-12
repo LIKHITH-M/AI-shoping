@@ -71,7 +71,7 @@ mvn clean test
 **✅ Verification:**
 - Output shows `Tests run: X, Failures: 0, Errors: 0`
 - Final line: `BUILD SUCCESS`
-- Tests executed: `ProductServiceTest` (5 tests) + `OrderEventProducerTest` (2 tests)
+- Runs all 10 test classes under `backend/src/test/java/com/likhith/ecomproj/` (H2 in-memory profile, no MySQL/Kafka/Redis required): `EcomProjApplicationTests`, `CartServiceConcurrencyTest`, `KafkaIdempotentConsumerTest`, `OrderEventProducerTest`, `OrderServiceIntegrationTest`, `PaymentSecurityAndVerificationTest`, `ProductPerformanceTest`, `ProductServiceTest`, `ProductStockOptimisticLockingTest`, and `UserServiceSecurityTest`.
 
 ---
 
@@ -177,9 +177,11 @@ git push origin main
 
 | Feature | Without Kafka | With Kafka |
 |---------|:---:|:---:|
-| Auto Stock Deduction after Order | ❌ | ✅ `InventoryUpdateConsumer` decrements `stock_quantity` in MySQL |
-| Order Confirmation Email | ❌ | ✅ `EmailNotificationConsumer` sends email via SMTP |
+| Auto Stock Deduction after Order | ❌ | ✅ `InventoryUpdateConsumer` decrements `stock_quantity` in DB (idempotent + `@Version`) |
+| Order Confirmation Email | ❌ | ✅ `EmailNotificationConsumer` sends HTML email via Resend HTTP API (`RESEND_API_KEY`) |
 | Kafka Consumer Lag Metrics in Grafana | ❌ | ✅ Real-time consumer lag monitoring |
+
+> **Redis Caching Note:** Product list and detail endpoints cache reads in Redis (`REDIS_HOST:REDIS_PORT`, default `localhost:6379`). If Redis is not running, `RedisConfig` catches cache errors and falls back transparently to SQL.
 
 ---
 
@@ -264,13 +266,9 @@ SELECT name, stock_quantity FROM product WHERE name = 'Wireless Mouse';
 ```
 Stock quantity should be **automatically decremented** by the ordered amount.
 
-**✅ Verification — Check Email (if SMTP configured):**
-- The registered user's email should receive an order confirmation email
-- Requires valid SMTP credentials in `application.properties`:
-  ```properties
-  spring.mail.username=your_real_email@gmail.com
-  spring.mail.password=your_google_app_password
-  ```
+**✅ Verification — Check Email (if `RESEND_API_KEY` configured):**
+- The registered user's email (or `RESEND_TEST_RECIPIENT` fallback on Resend testing domain) receives an HTML order confirmation email via `ResendEmailService`.
+- Legacy SMTP properties (`SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`) in `application.properties` are only used by `GET /api/test/send-email`.
 
 ---
 
@@ -322,7 +320,7 @@ You can measure order processing times under load using the provided benchmark t
 
    k6 run k6-script.js
    ```
-   *Simulates 10 concurrent Virtual Users placing orders and calculates `http_req_duration` (P90, P95).*
+   *Simulates 50 concurrent Virtual Users placing orders over 20s and calculates `http_req_duration` (P90, P95).*
 
 ---
 

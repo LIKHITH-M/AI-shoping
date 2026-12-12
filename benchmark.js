@@ -50,10 +50,10 @@ async function runBenchmark() {
 
     for (let i = 1; i <= TOTAL_ORDERS; i++) {
         const payload = JSON.stringify({
+            paymentId: `PAY_MANUAL_BENCH_${Date.now()}_${i}`,
             orderId: `AUTO-ORDER-${Date.now()}-${i}`,
-            totalAmount: 999,
             email: auth.email,
-            items: [{ productId: 1, productName: "Laptop", price: 999, quantity: 1 }]
+            items: [{ productId: 1, quantity: 1 }]
         });
 
         const startTime = Date.now();

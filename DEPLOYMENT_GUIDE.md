@@ -81,20 +81,23 @@ This guide details the step-by-step process of deploying the **Full-Stack E-Comm
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://ep-xxxx.neon.tech/neondb?sslmode=require` |
 | `SPRING_DATASOURCE_USERNAME` | `neondb_owner` |
 | `SPRING_DATASOURCE_PASSWORD` | *(your Neon password)* |
+| `SPRING_DATASOURCE_DRIVER` | `org.postgresql.Driver` |
+| `SPRING_JPA_DATABASE_PLATFORM` | `org.hibernate.dialect.PostgreSQLDialect` |
 | `SPRING_JPA_HIBERNATE_DDL_AUTO` | `update` |
-| `JWT_SECRET` | *(strong base64 secret key)* |
+| `JWT_SECRET` | *(strong base64 secret key, ≥ 256 bits)* |
 | `KAFKA_ENABLED` | `true` |
 | `KAFKA_BOOTSTRAP_SERVERS` | `ecom-kafka-xxxx.aivencloud.com:28045` |
 | `KAFKA_SECURITY_PROTOCOL` | `SASL_SSL` |
 | `KAFKA_SASL_MECHANISM` | `SCRAM-SHA-256` |
 | `KAFKA_SASL_JAAS_CONFIG` | `org.apache.kafka.common.security.scram.ScramLoginModule required username="avnadmin" password="YOUR_PASSWORD";` |
-| `SPRING_MAIL_HOST` | `smtp.gmail.com` |
-| `SPRING_MAIL_PORT` | `587` |
-| `SPRING_MAIL_USERNAME` | *(your email address)* |
-| `SPRING_MAIL_PASSWORD` | *(your 16-character Google App Password)* |
+| `RESEND_API_KEY` | *(your Resend HTTP API key)* |
+| `RESEND_FROM_EMAIL` | `onboarding@resend.dev` *(or verified domain)* |
+| `RESEND_TEST_RECIPIENT` | *(fallback owner email on Resend free tier)* |
 | `RAZORPAY_API_KEY` | *(your Razorpay Key ID)* |
 | `RAZORPAY_API_SECRET` | *(your Razorpay Secret)* |
-| `CORS_ALLOWED_ORIGINS` | `https://<your-vercel-domain>.vercel.app,http://localhost:5173` |
+| `RAZORPAY_WEBHOOK_SECRET` | *(your Razorpay Webhook Secret)* |
+| `REDIS_HOST` / `REDIS_PORT` | *(optional managed Redis host & port; falls back to DB if absent)* |
+| `FRONTEND_URL` | `https://<your-vercel-domain>.vercel.app,http://localhost:5173` |
 
 5. Click **Create Web Service**.
 

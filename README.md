@@ -58,8 +58,8 @@
 │   └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  └──────┬───────────┘    │
 │          │                 │                 │                 │                  │
 │   ┌──────┴───────┐  ┌──────┴───────┐  ┌──────┴───────┐  ┌──────┴───────────┐    │
-│   │  UserService │  │ProductService│  │RazorPayService│  │OrderEventProducer│    │
-│   │  JwtService  │  │CategoryService│ │              │  │                  │    │
+│   │  UserService │  │ProductService│  │RazorPayService│  │OrderService+Outbox│   │
+│   │  JwtService  │  │Category/Redis│  │  CartService │  │OutboxPublisher   │    │
 │   └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  └──────┬───────────┘    │
 │          │                 │                 │                 │                  │
 │   ┌──────┴─────────────────┴─────────────────┴─────────┐       │                 │
@@ -72,13 +72,12 @@
                            │                                      │
               ┌────────────▼────────────┐            ┌────────────▼────────────────┐
               │     MySQL / PostgreSQL  │            │     Apache Kafka (KRaft)    │
-              │                         │            │                             │
-              │  ┌───────┐ ┌──────────┐ │            │  Topic: order-placed-topic  │
-              │  │ users │ │ products │ │            │                             │
-              │  └───────┘ └──────────┘ │            │  ┌───────────────────────┐  │
-              │  ┌────────┐ ┌────────┐  │            │  │ EmailNotification     │  │
-              │  │ orders │ │category│  │            │  │ Consumer              │──┼──▶ SMTP Email
-              │  └────────┘ └────────┘  │            │  └───────────────────────┘  │
+              │     + Redis Cache-Aside │            │  Topic: order-events (.DLT) │
+              │  ┌───────┐ ┌──────────┐ │            │                             │
+              │  │ users │ │ product  │ │            │  ┌───────────────────────┐  │
+              │  └───────┘ └──────────┘ │            │  │ EmailNotification     │  │
+              │  ┌────────┐ ┌────────┐  │            │  │ Consumer              │──┼──▶ Resend API
+              │  │ orders │ │cart/outbox│            │  └───────────────────────┘  │
               │                         │            │  ┌───────────────────────┐  │
               └─────────────────────────┘            │  │ InventoryUpdate       │  │
                                                      │  │ Consumer              │──┼──▶ Stock Update
@@ -97,8 +96,10 @@
 | **Java 21** | Core language with modern features (records, pattern matching, virtual threads) |
 | **Spring Boot 3.3** | Application framework with auto-configuration and embedded Tomcat |
 | **Spring Security** | Authentication & authorization with JWT-based stateless sessions |
-| **Spring Data JPA** | ORM layer with Hibernate for database operations (`users`, `product`, `categories`, `orders`, `cart_items`) |
-| **Spring Kafka** | Kafka producer/consumer integration for event-driven messaging |
+| **Spring Data JPA** | ORM layer with Hibernate for database operations (`users`, `product`, `categories`, `cart_items`, `orders`, `outbox_events`, `processed_events`) |
+| **Spring Data Redis** | Cache-aside product caching (`products::all`, `product::<id>`) with graceful DB fallback |
+| **Spring Kafka** | Kafka producer/consumer integration with Dead Letter Topic (`.DLT`) recovery |
+| **Spring Boot Actuator & Micrometer** | Exposes `/actuator/health` and `/actuator/prometheus` observability endpoints |
 | **Resend HTTP API** | HTTPS-based transactional email delivery (bypasses Render outbound SMTP port blocking) |
 | **JJWT (0.12.6)** | JWT token generation, signing, and validation |
 | **Razorpay Java SDK** | Server-side payment order creation and verification |
@@ -123,6 +124,7 @@
 | Technology | Purpose |
 |:---|:---|
 | **Apache Kafka (KRaft)** | Event streaming platform — Aiven Cloud Kafka (SASL_SSL) with custom JVM truststore |
+| **Redis** | In-memory cache-aside store for product catalog queries |
 | **Neon PostgreSQL** | Cloud PostgreSQL primary relational database |
 | **Razorpay** | Payment gateway for Indian Rupee transactions |
 | **Resend Email API** | Transactional email delivery over HTTPS (Port 443) |
@@ -155,11 +157,11 @@
 - **Order Management** — View all orders across all users with payment details
 - **Stock Tracking** — Inventory automatically updated via Kafka consumers on order placement
 
-### 📨 Event-Driven Architecture (Apache Kafka)
+### 📨 Event-Driven Architecture (Transactional Outbox + Apache Kafka)
 
-- **`OrderEventProducer`** — Publishes `OrderPlacedEvent` to `order-placed-topic` upon successful checkout
-- **`EmailNotificationConsumer`** — Listens to the topic and sends order confirmation emails via SMTP
-- **`InventoryUpdateConsumer`** — Listens to the same topic and automatically reduces product stock quantities
+- **`OrderService` + `OutboxPublisher`** — Saves the order, clears `cart_items`, and persists an `OutboxEvent` in one ACID transaction; `OutboxPublisher` polls every 5s and publishes `OrderPlacedEvent` to topic `order-events`
+- **`EmailNotificationConsumer`** — Listens to `order-events` and sends HTML order confirmation emails via the **Resend HTTP API**
+- **`InventoryUpdateConsumer`** — Deduplicates events via `processed_events`, decrements product stock using JPA `@Version` optimistic locking, and routes persistent failures to `order-events.DLT`
 - **Fault-Tolerant** — Kafka is configured with `fatalIfBrokerNotAvailable=false` so the app starts even without Kafka running
 
 ### ⚡ Performance & Load Testing Benchmarks
@@ -172,7 +174,7 @@
 
 #### Included Load Testing Tools:
 - 🧪 **`benchmark.js`**: Automated Node.js benchmark runner with auto-JWT registration and latency statistics (`node benchmark.js`).
-- ⚡ **`k6-script.js`**: Grafana k6 load test script simulating 10 concurrent Virtual Users (`k6 run k6-script.js`).
+- ⚡ **`k6-script.js`**: Grafana k6 load test script simulating 50 concurrent Virtual Users over 20s (`k6 run k6-script.js`).
 
 ---
 
@@ -182,42 +184,66 @@
 Full-Stack-E-Commerce-Application/
 ├── backend/                                    # Spring Boot REST API
 │   ├── src/main/java/com/likhith/ecomproj/
-│   │   ├── config/                             # Security, JWT & Kafka configuration
-│   │   │   ├── SecurityConfig.java             # Spring Security filter chain & CORS
+│   │   ├── config/                             # Security, JWT, Redis, Kafka & Observability
+│   │   │   ├── CorrelationIdFilter.java        # X-Correlation-ID request tracing & MDC
+│   │   │   ├── GlobalExceptionHandler.java       # Centralized @RestControllerAdvice error handler
 │   │   │   ├── JwtFilter.java                  # JWT token validation filter
-│   │   │   └── KafkaConfig.java                # Kafka producer factory & admin
+│   │   │   ├── KafkaConfig.java                # Kafka producer factory & admin
+│   │   │   ├── KafkaConsumerConfig.java        # Kafka DLT & retry error handler
+│   │   │   ├── RedisConfig.java                # Redis CacheManager & graceful fallback
+│   │   │   └── SecurityConfig.java             # Spring Security filter chain & CORS
 │   │   ├── controller/                         # REST API endpoint handlers
 │   │   │   ├── AuthController.java             # /api/auth — Register & Login
-│   │   │   ├── ProductController.java          # /api/product(s) — Product CRUD & Search
-│   │   │   ├── CategoryController.java         # /api/categories — Public category listing
-│   │   │   ├── PaymentController.java          # /api/payments — Razorpay order creation
+│   │   │   ├── ProductController.java          # /api/product(s) — Product CRUD, Pagination & Search
+│   │   │   ├── CategoryController.java         # /api/categories — Authenticated category listing
+│   │   │   ├── CartController.java             # /api/cart — DB-backed cart operations
+│   │   │   ├── PaymentController.java          # /api/payments — Server-calculated Razorpay orders
+│   │   │   ├── WebhookController.java          # /api/payments/webhook — Razorpay webhook handler
 │   │   │   ├── OrderController.java            # /api/orders — Checkout & Order history
 │   │   │   ├── AdminCategoryController.java    # /api/admin/categories — Admin category CRUD
 │   │   │   ├── AdminUserController.java        # /api/admin/users — Admin user management
-│   │   │   └── TestEmailController.java        # /api/test — Email debugging endpoint
-│   │   ├── model/                              # JPA Entities & DTOs
+│   │   │   └── TestEmailController.java        # /api/test — Legacy SMTP debugging endpoint
+│   │   ├── dto/                                # API Request/Response DTOs
+│   │   │   ├── ApiErrorResponse.java           # Standardized error payload
+│   │   │   ├── CheckoutRequest.java            # Checkout input DTO
+│   │   │   ├── OrderResponseDTO.java           # Clean order response DTO
+│   │   │   ├── ProductSummaryDTO.java          # Lightweight product DTO (no BLOB)
+│   │   │   └── UserResponseDTO.java            # Safe user DTO (no password hash)
+│   │   ├── model/                              # JPA Entities & Event Models
 │   │   │   ├── User.java                       # User entity (id, username, password, email, role)
-│   │   │   ├── Product.java                    # Product entity (with image BLOB storage)
+│   │   │   ├── Product.java                    # Product entity (@Lob image, @Version optimistic lock)
 │   │   │   ├── Category.java                   # Category entity
+│   │   │   ├── CartItem.java                   # DB-persisted cart item entity
 │   │   │   ├── OrderEntity.java                # Persisted order record
+│   │   │   ├── OrderStatus.java                # Order lifecycle enum
+│   │   │   ├── OutboxEvent.java                # Transactional outbox table entity
+│   │   │   ├── ProcessedEvent.java             # Idempotent consumer tracking entity
 │   │   │   └── OrderPlacedEvent.java           # Kafka event DTO with nested OrderItem
 │   │   ├── repo/                               # Spring Data JPA Repositories
 │   │   │   ├── UserRepo.java                   # User database queries
-│   │   │   ├── ProductRepo.java                # Product queries (search by keyword)
+│   │   │   ├── ProductRepo.java                # Product queries (DTO projection & keyword search)
 │   │   │   ├── CategoryRepo.java               # Category database queries
-│   │   │   └── OrderRepo.java                  # Order queries (by username)
+│   │   │   ├── CartItemRepo.java               # DB cart queries
+│   │   │   ├── OrderRepo.java                  # Order queries (by username, orderId, paymentId)
+│   │   │   ├── OutboxEventRepo.java            # Pending outbox event queries
+│   │   │   └── ProcessedEventRepo.java         # Processed event deduplication queries
 │   │   └── service/                            # Business logic & Kafka producers/consumers
-│   │       ├── UserService.java                # User registration & lookup
-│   │       ├── ProductService.java             # Product CRUD with image handling
+│   │       ├── UserService.java                # User registration & DTO mapping
+│   │       ├── ProductService.java             # Product CRUD, Redis caching & optimistic locking
 │   │       ├── CategoryService.java            # Category CRUD operations
-│   │       ├── JwtService.java                 # JWT generation, validation & claims extraction
+│   │       ├── CartService.java                # Transactional DB cart service
+│   │       ├── OrderService.java               # Idempotent checkout, server pricing & outbox
+│   │       ├── OutboxPublisher.java            # Scheduled outbox-to-Kafka relay
+│   │       ├── JwtService.java                 # JWT generation, validation & startup secret check
 │   │       ├── MyUserDetailsService.java       # Spring Security UserDetailsService impl
-│   │       ├── RazorPayService.java            # Razorpay order creation via SDK
+│   │       ├── RazorPayService.java            # Razorpay SDK order creation & HMAC verification
+│   │       ├── ResendEmailService.java         # Resend HTTP API email client
 │   │       ├── OrderEventProducer.java         # Kafka producer — publishes OrderPlacedEvent
-│   │       ├── EmailNotificationConsumer.java  # Kafka consumer — sends confirmation emails
-│   │       └── InventoryUpdateConsumer.java    # Kafka consumer — reduces product stock
+│   │       ├── EmailNotificationConsumer.java  # Kafka consumer — sends Resend confirmation emails
+│   │       └── InventoryUpdateConsumer.java    # Kafka consumer — idempotent stock decrement
 │   ├── src/main/resources/
-│   │   └── application.properties              # DB, Kafka, Razorpay, SMTP configuration
+│   │   └── application.properties              # DB, Kafka, Redis, Razorpay, Actuator config
+│   ├── Dockerfile                              # Multi-stage Docker image + Aiven CA truststore
 │   └── pom.xml                                 # Maven dependencies & build config
 │
 ├── frontend/                                   # React + Vite SPA
@@ -249,10 +275,19 @@ Full-Stack-E-Commerce-Application/
 │   ├── vite.config.js                          # Vite configuration
 │   └── package.json                            # NPM dependencies & scripts
 │
+├── .env.example                                  # Environment variable template
 ├── .gitignore                                  # Git ignore rules (node_modules, target, IDE files)
-├── EMAIL_SETUP.md                              # Email configuration guide
-├── RUN_STEPS.md                                # Step-by-step run instructions
-└── README.md                                   # Project documentation (this file)
+├── benchmark.js                                # Node.js checkout latency benchmark
+├── k6-script.js                                # Grafana k6 load test (50 VUs / 20s)
+├── docker-compose.monitoring.yml               # Prometheus + Grafana local monitoring stack
+├── prometheus.yml                              # Prometheus scrape config (/actuator/prometheus)
+├── DEPLOYMENT_GUIDE.md                         # Cloud deployment guide (Vercel/Render/Neon/Aiven)
+├── EMAIL_SETUP.md                              # Resend & legacy SMTP email setup guide
+├── PROJECT_DOCUMENTATION.md                    # Comprehensive architecture & API documentation
+├── REDIS_INTEGRATION_GUIDE.md                  # Redis cache-aside integration guide
+├── RUN_STEPS.md                                # Step-by-step run & verification instructions
+├── vercel.json                                 # Root Vercel SPA rewrite configuration
+└── README.md                                   # Project overview (this file)
 ```
 
 ---
@@ -270,7 +305,7 @@ Full-Stack-E-Commerce-Application/
 
 | Method | Endpoint | Description | Auth Required |
 |:---|:---|:---|:---:|
-| `GET` | `/products` | Retrieve all products | No |
+| `GET` | `/products` | Retrieve product summaries (optional `?page=&size=`) | No |
 | `GET` | `/product/:id` | Get single product by ID | No |
 | `GET` | `/product/:id/image` | Get product image binary | No |
 | `GET` | `/products/search?keyword=` | Search products by keyword | No |
@@ -284,11 +319,22 @@ Full-Stack-E-Commerce-Application/
 |:---|:---|:---|:---:|
 | `GET` | `/` | List all categories | Yes |
 
+### Cart (`/api/cart`)
+
+| Method | Endpoint | Description | Auth Required |
+|:---|:---|:---|:---:|
+| `GET` | `/` | Get authenticated user's DB cart items | Yes |
+| `POST` | `/` | Add product to cart or increment quantity | Yes |
+| `PUT` | `/:productId?quantity=` | Update cart item quantity | Yes |
+| `DELETE` | `/:productId` | Remove item from cart | Yes |
+| `DELETE` | `/` | Clear entire cart | Yes |
+
 ### Payments (`/api/payments`)
 
 | Method | Endpoint | Description | Auth Required |
 |:---|:---|:---|:---:|
-| `POST` | `/create-order` | Create Razorpay payment order | Yes |
+| `POST` | `/create-order` | Create Razorpay order with server-calculated total | Yes |
+| `POST` | `/webhook` | Razorpay payment webhook (`X-Razorpay-Signature`) | Signature |
 
 ### Orders (`/api/orders`)
 
@@ -418,9 +464,12 @@ All backend configuration is centralized in `backend/src/main/resources/applicat
 | `spring.datasource.password` | Database password | `root@123` |
 | `razorpay.api.key` | Razorpay public key | *(your key)* |
 | `razorpay.api.secret` | Razorpay secret key | *(your secret)* |
+| `razorpay.webhook.secret` | Razorpay webhook HMAC secret | *(your webhook secret)* |
+| `jwt.secret` | JWT signing secret (`JWT_SECRET`, ≥ 256 bits) | *(dev default)* |
 | `spring.kafka.bootstrap-servers` | Kafka broker address | `localhost:9092` |
-| `spring.mail.username` | Gmail address for sending emails | *(your email)* |
-| `spring.mail.password` | Gmail App Password (not regular password) | *(your app password)* |
+| `spring.data.redis.host` / `port` | Redis cache host & port | `localhost` / `6379` |
+| `RESEND_API_KEY` | Resend HTTP API key for order emails | *(your key)* |
+| `spring.mail.username` / `password` | Legacy Gmail SMTP (for `/api/test/send-email`) | *(optional)* |
 
 > ⚠️ **Security**: Never commit real API keys or passwords to Git. Use environment variables or a `.env` file for production deployments.
 
@@ -444,28 +493,30 @@ All backend configuration is centralized in `backend/src/main/resources/applicat
 
 ---
 
-## 📨 Event-Driven Flow (Kafka)
+## 📨 Event-Driven Flow (Transactional Outbox + Kafka)
 
 ```
-User completes Razorpay payment
+User completes Razorpay payment (or Manual Checkout)
         │
         ▼
-OrderController.checkout()
+OrderController.checkout() ──▶ OrderService.checkout() [@Transactional]
         │
-        ├──▶ Save OrderEntity to MySQL
-        │
-        ├──▶ OrderEventProducer.publishOrderPlacedEvent()
-        │         │
-        │         ▼
-        │    Kafka Topic: "order-placed-topic"
-        │         │
-        │         ├──▶ EmailNotificationConsumer
-        │         │         └──▶ Sends confirmation email via Gmail SMTP
-        │         │
-        │         └──▶ InventoryUpdateConsumer
-        │                   └──▶ Reduces product stock in database
-        │
-        └──▶ Direct email fallback (bypasses Kafka if needed)
+        ├──▶ Verify Razorpay HMAC signature & compute server-side total
+        ├──▶ Save OrderEntity to DB (`orders` table)
+        ├──▶ Clear user's `cart_items` rows in DB
+        └──▶ Save PENDING OutboxEvent (`outbox_events` table)
+                │
+                ▼
+         OutboxPublisher (@Scheduled 5s)
+                │
+                ▼
+         Kafka Topic: "order-events" (with .DLT on failure)
+                │
+                ├──▶ EmailNotificationConsumer
+                │         └──▶ Sends HTML confirmation email via Resend HTTP API
+                │
+                └──▶ InventoryUpdateConsumer
+                          └──▶ Checks `processed_events` & decrements stock via @Version
 ```
 
 ---

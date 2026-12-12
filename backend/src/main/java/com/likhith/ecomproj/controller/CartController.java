@@ -50,14 +50,9 @@ public class CartController {
     @PutMapping("/{productId}")
     public ResponseEntity<CartItem> updateQuantity(@PathVariable int productId, @RequestParam int quantity) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        // Reuse addToCart with absolute quantity by removing existing and re-adding
-        // For now, keep the simple direct update via the service
-        List<CartItem> items = cartService.getCartItems(username);
-        for (CartItem existing : items) {
-            if (existing.getProductId() == productId) {
-                existing.setQuantity(Math.max(quantity, 1));
-                return new ResponseEntity<>(existing, HttpStatus.OK);
-            }
+        CartItem updated = cartService.updateQuantity(username, productId, quantity);
+        if (updated != null) {
+            return new ResponseEntity<>(updated, HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
