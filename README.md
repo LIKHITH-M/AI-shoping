@@ -1,21 +1,62 @@
-# 🛒 Full Stack E-Commerce Application
+# 🛒 Intelligent AI E-Commerce Platform (Polyglot Persistence + Spring AI + Kafka + Spark)
 
 ![Build Status](https://github.com/LIKHITH-M/Full-Stack-E-Commerce-Application/actions/workflows/ci.yml/badge.svg)
-![Frontend](https://img.shields.io/badge/Frontend-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
-![Backend](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat-square&logo=render&logoColor=white)
-![Database](https://img.shields.io/badge/Database-Neon_PostgreSQL-00E599?style=flat-square&logo=postgresql&logoColor=white)
-![Kafka](https://img.shields.io/badge/Kafka-Aiven_Free_Tier-FF4F00?style=flat-square&logo=apachekafka&logoColor=white)
-![Observability](https://img.shields.io/badge/Observability-Grafana_Cloud-F46800?style=flat-square&logo=grafana&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4.5-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring AI](https://img.shields.io/badge/Spring_AI-1.1.0-6DB33F?style=flat-square)
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
-**A production-ready, cloud-deployed full-stack e-commerce platform** built with **Spring Boot 3 (Java 21)** on the backend and **React 18 (Vite)** on the frontend. It features JWT-based stateless authentication, **Razorpay** payment gateway integration, and an **event-driven architecture** powered by **Apache Kafka (Aiven Cloud)** for real-time order notifications and automated inventory management.
+An upgraded full-stack e-commerce platform supporting **Traditional Shopping** and **AI Shopping** (text + voice), **Polyglot Persistence** (PostgreSQL + `pgvector`, MongoDB Community, Redis, SeaweedFS), **Cloud Free-Tier AI APIs** (Groq `openai/gpt-oss-20b` / `openai/gpt-oss-120b` / `qwen/qwen3.8-27b`, Groq `whisper-large-v3-turbo`, Google Gemini `gemini-embedding-001`), **Kafka Event-Driven Synchronization**, and **PySpark Personalization Analytics**.
 
 ---
 
-## 🌐 Production Deployment URLs
+## ✨ Key Capabilities
+- **Dual Shopping Modes (Shared Cart & JWT Session):** Seamless switcher between Traditional Shop (`/`) and AI Shop (`/ai-shop`) with voice input (`MediaRecorder` → Groq Whisper STT), verified product cards, side-by-side comparison, explicit cart confirmation, and deterministic budget bundle optimization.
+- **Polyglot Persistence:**
+  - **PostgreSQL + `pgvector`:** Authoritative users, orders, carts, pricing, stock + TTL `stock_reservations`, transactional outbox, FTS `tsvector` projections, `768`-dim `product_embeddings` (HNSW cosine index), and customer preference profiles.
+  - **MongoDB Community:** Authoritative product descriptions, schema-validated dynamic category attributes (Laptop, Clothing, Headphones, etc.), SeaweedFS media references, `mongo_outbox_events`, and isolated `ai_conversations`.
+  - **SeaweedFS (S3 API):** Validated product image storage (MIME & payload safety checks, orphan cleanup) preserving `/api/product/{id}/image`.
+  - **Redis:** Cache-aside product, query embedding, profile, and trending caches with graceful DB fallback.
+- **Reliability & Security:** Atomic conditional stock reservation/decrement preventing concurrent overselling, non-prod `PAY_MANUAL_*` isolation, server-side Razorpay verification, prompt-injection delimiters, tool identity binding via `SecurityContextHolder`, per-user AI/Voice rate limiting, and PII stripping.
+- **Documentation:** See [docs/ADR.md](docs/ADR.md), [docs/API_REFERENCE.md](docs/API_REFERENCE.md), and [docs/RUNBOOK_MIGRATION_ROLLBACK.md](docs/RUNBOOK_MIGRATION_ROLLBACK.md).
+
+---
+
+## 🚀 Resource-Aware Local Setup (16 GB RAM)
+
+Start only the Docker Compose profiles you need (zero local AI model containers):
+
+```powershell
+# 1. Copy environment template and set your keys (GROQ_API_KEY, GEMINI_API_KEY, JWT_SECRET, etc.)
+copy .env.example .env
+
+# 2. Core transactional DB (PostgreSQL + pgvector) and Redis
+docker compose --profile core up -d
+
+# 3. Add MongoDB Community and SeaweedFS object storage
+docker compose --profile core --profile polyglot up -d
+
+# 4. Optional: Apache Kafka (KRaft) and Prometheus/Grafana monitoring
+docker compose --profile kafka --profile monitoring up -d
+
+# 5. Start Spring Boot backend & React frontend
+cd backend && .\mvnw.cmd spring-boot:run
+cd frontend && npm install && npm run dev
+```
+
+---
+
+## 📊 Verified Evaluation & Benchmark Results
+- **Backend Automated Test Suite:** **54 tests** across 15 test suites (`mvn test`) covering concurrency/overselling, stock reservation expiry, manual checkout isolation, SeaweedFS validation & migration, hybrid search, budget optimization, AI cross-user isolation, out-of-order Kafka sync, personalization privacy opt-out, and retrieval quality (`Precision=1.00`, `NDCG@3=1.000`, `BudgetViolationRate=0.00`, `UnsupportedClaimRate=0.00`).
+- **Baseline Data Pipeline Benchmark (`analytics/benchmark_pipeline.py`):**
+  - 1,000 events: `25.82 ms` (`38,723.82 events/sec`)
+  - 10,000 events: `110.18 ms` (`90,759.59 events/sec`)
+  - 50,000 events: `364.15 ms` (`137,305.19 events/sec`)
+  - PySpark (`analytics/spark_pipeline.py`) is isolated under the on-demand `analytics` Docker profile for distributed historical replays, Structured Streaming windowing, and FP-Growth mining.
+
+---
+
+## 🌐 Legacy Production Deployment Notes
 
 | Service | Infrastructure | Live URL / Endpoint | Status |
 |:---|:---|:---|:---:|

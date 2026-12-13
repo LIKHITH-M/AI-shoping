@@ -1,5 +1,6 @@
 package com.likhith.ecomproj.service;
 
+import com.likhith.ecomproj.model.BehaviorEventType;
 import com.likhith.ecomproj.model.CartItem;
 import com.likhith.ecomproj.model.Product;
 import com.likhith.ecomproj.repo.CartItemRepo;
@@ -32,6 +33,9 @@ public class CartService {
 
     @Autowired
     private ProductRepo productRepo;
+
+    @Autowired(required = false)
+    private CustomerProfileService customerProfileService;
 
     public List<CartItem> getCartItems(String username) {
         return cartItemRepo.findByUsername(username);
@@ -69,6 +73,10 @@ public class CartService {
         try {
             CartItem saved = cartItemRepo.save(newItem);
             log.info("Cart item added: user={}, product={}, qty={}", username, productId, quantity);
+            if (customerProfileService != null) {
+                customerProfileService.recordBehaviorEvent(
+                        username, BehaviorEventType.CART_ITEM_ADDED, productId, null, java.util.Map.of("quantity", quantity));
+            }
             return saved;
         } catch (DataIntegrityViolationException e) {
             // Race condition: Another concurrent request inserted this product simultaneously.
@@ -97,6 +105,10 @@ public class CartService {
     public void removeItem(String username, int productId) {
         cartItemRepo.deleteByUsernameAndProductId(username, productId);
         log.info("Cart item removed: user={}, product={}", username, productId);
+        if (customerProfileService != null) {
+            customerProfileService.recordBehaviorEvent(
+                    username, BehaviorEventType.CART_ITEM_REMOVED, productId, null, java.util.Map.of());
+        }
     }
 
     @Transactional

@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "ecom-app",
+      "credentials": [
+        {
+          "accessKey": "ecom_s3_access",
+          "secretKey": "change_me_s3_secret"
+        }
+      ],
+      "actions": ["Read", "Write", "List", "Tagging", "Admin"]
+    }
+  ]
+}

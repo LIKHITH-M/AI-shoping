@@ -68,4 +68,7 @@ export default function (data) {
     if (!passed && Math.random() < 0.05) {
         console.error(`[k6 error sample] HTTP ${res.status}: ${res.body}`);
     }
-}
+
+    const searchRes = http.get('http://localhost:8081/api/products/hybrid-search?query=laptop&maxPrice=60000');
+    check(searchRes, { 'hybrid search status is 200': (r) => r.status === 200 });
+}

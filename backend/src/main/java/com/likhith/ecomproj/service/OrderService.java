@@ -12,8 +12,11 @@ import com.likhith.ecomproj.repo.ProductRepo;
 import com.likhith.ecomproj.repo.UserRepo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -55,6 +58,19 @@ public class OrderService {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired(required = false)
+    private StockReservationService stockReservationService;
+
+    @Autowired(required = false)
+    private CustomerProfileService customerProfileService;
+
+    @Value("${app.checkout.manual-enabled:false}")
+    private boolean manualCheckoutEnabled = false;
+
+    void setManualCheckoutEnabled(boolean manualCheckoutEnabled) {
+        this.manualCheckoutEnabled = manualCheckoutEnabled;
+    }
+
     /**
      * Processes a checkout request with full server-side validation.
      *
@@ -86,7 +102,30 @@ public class OrderService {
             }
         }
 
-        // 2. SERVER-SIDE PRICE CALCULATION: Never trust client-supplied amounts
+        // 2. MANUAL CHECKOUT ISOLATION & RAZORPAY SIGNATURE VERIFICATION
+        boolean isManualCheckout = request.getPaymentId() != null
+                && request.getPaymentId().startsWith("PAY_MANUAL_");
+
+        if (isManualCheckout && !manualCheckoutEnabled) {
+            throw new SecurityException("Manual checkout is disabled in this environment");
+        }
+
+        if (!isManualCheckout) {
+            if (request.getRazorpaySignature() == null || request.getRazorpaySignature().trim().isEmpty()) {
+                throw new SecurityException("Missing Razorpay payment signature");
+            }
+            boolean signatureValid = razorPayService.verifyPaymentSignature(
+                    request.getOrderId(),
+                    request.getPaymentId(),
+                    request.getRazorpaySignature()
+            );
+            if (!signatureValid) {
+                throw new SecurityException("Razorpay payment signature verification failed");
+            }
+            log.info("Razorpay signature verified for order: {}", request.getOrderId());
+        }
+
+        // 3. SERVER-SIDE PRICE CALCULATION: Never trust client-supplied amounts
         if (request.getItems() == null || request.getItems().isEmpty()) {
             throw new IllegalArgumentException("Checkout must contain at least one item");
         }
@@ -110,11 +149,6 @@ public class OrderService {
             if (item.getQuantity() <= 0) {
                 throw new IllegalArgumentException("Invalid quantity for product: " + product.getName());
             }
-            if (product.getStockQuantity() < item.getQuantity()) {
-                throw new IllegalStateException("Insufficient stock for '" + product.getName()
-                        + "'. Available: " + product.getStockQuantity()
-                        + ", Requested: " + item.getQuantity());
-            }
 
             BigDecimal lineTotal = product.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
             serverCalculatedTotal = serverCalculatedTotal.add(lineTotal);
@@ -127,25 +161,23 @@ public class OrderService {
             ));
         }
 
-        // 3. RAZORPAY SIGNATURE VERIFICATION
-        boolean isManualCheckout = request.getPaymentId() != null
-                && request.getPaymentId().startsWith("PAY_MANUAL_");
+        // 4. ATOMIC STOCK CONSISTENCY: Confirm existing payment reservation OR decrement atomically now
+        boolean reservationConfirmed = stockReservationService != null
+                && stockReservationService.confirmReservations(
+                        request.getOrderId(), username, serverCalculatedTotal, request.getCurrency(), request.getItems());
 
-        if (!isManualCheckout) {
-            // Reject missing signature
-            if (request.getRazorpaySignature() == null || request.getRazorpaySignature().trim().isEmpty()) {
-                throw new SecurityException("Missing Razorpay payment signature");
+        List<Integer> touchedProductIds = new ArrayList<>();
+        if (!reservationConfirmed) {
+            for (CheckoutRequest.CheckoutItem item : request.getItems()) {
+                Product product = productMap.get(item.getProductId());
+                int updated = productRepo.decrementStockAtomically(product.getId(), item.getQuantity());
+                if (updated == 0) {
+                    throw new IllegalStateException("Insufficient stock for '" + product.getName()
+                            + "'. Available: " + product.getStockQuantity()
+                            + ", Requested: " + item.getQuantity());
+                }
+                touchedProductIds.add(product.getId());
             }
-            // Reject invalid signature
-            boolean signatureValid = razorPayService.verifyPaymentSignature(
-                    request.getOrderId(),
-                    request.getPaymentId(),
-                    request.getRazorpaySignature()
-            );
-            if (!signatureValid) {
-                throw new SecurityException("Razorpay payment signature verification failed");
-            }
-            log.info("Razorpay signature verified for order: {}", request.getOrderId());
         }
 
         // Resolve customer email
@@ -190,6 +222,7 @@ public class OrderService {
         kafkaEvent.setOrderId(request.getOrderId());
         kafkaEvent.setTotalAmount(serverCalculatedTotal);
         kafkaEvent.setItems(verifiedItems);
+        kafkaEvent.setStockAlreadyDeducted(true);
 
         try {
             OutboxEvent outbox = new OutboxEvent();
@@ -204,6 +237,33 @@ public class OrderService {
             log.info("Outbox event saved: eventId={}, orderId={}", eventId, request.getOrderId());
         } catch (JsonProcessingException e) {
             throw new RuntimeException("Failed to serialize outbox event", e);
+        }
+
+        // Run cache eviction and behavior tracking AFTER DB commit so we never hold row locks across Redis/Kafka I/O
+        final BigDecimal finalTotal = serverCalculatedTotal;
+        final List<OrderPlacedEvent.OrderItem> finalItems = List.copyOf(verifiedItems);
+        final BehaviorEventType behaviorType = isManualCheckout ? BehaviorEventType.ORDER_PLACED : BehaviorEventType.ORDER_PAID;
+        Runnable postCommitHook = () -> {
+            if (stockReservationService != null) {
+                touchedProductIds.forEach(stockReservationService::evictProductCaches);
+            }
+            if (customerProfileService != null) {
+                for (OrderPlacedEvent.OrderItem item : finalItems) {
+                    customerProfileService.recordBehaviorEvent(
+                            username, behaviorType, item.getProductId(), finalTotal,
+                            Map.of("quantity", item.getQuantity()));
+                }
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    postCommitHook.run();
+                }
+            });
+        } else {
+            postCommitHook.run();
         }
 
         return order;

@@ -25,7 +25,7 @@ public class ResendEmailService {
     @Value("${RESEND_FROM_EMAIL:onboarding@resend.dev}")
     private String fromEmail;
 
-    @Value("${RESEND_TEST_RECIPIENT:likithgowdam10@gmail.com}")
+    @Value("${RESEND_TEST_RECIPIENT:}")
     private String testRecipient;
 
     /**

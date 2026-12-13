@@ -3,6 +3,7 @@ package com.likhith.ecomproj.config;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.KafkaOperations;
@@ -25,7 +26,8 @@ import org.springframework.util.backoff.FixedBackOff;
 public class KafkaConsumerConfig {
 
     @Bean
-    public CommonErrorHandler kafkaErrorHandler(@Autowired(required = false) KafkaOperations<?, ?> kafkaOperations) {
+    public CommonErrorHandler kafkaErrorHandler(
+            @Autowired(required = false) @Qualifier("genericKafkaTemplate") KafkaOperations<?, ?> kafkaOperations) {
         if (kafkaOperations != null) {
             DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(kafkaOperations,
                     (ConsumerRecord<?, ?> record, Exception ex) -> {

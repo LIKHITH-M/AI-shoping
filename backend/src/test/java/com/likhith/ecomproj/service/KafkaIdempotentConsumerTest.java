@@ -3,7 +3,6 @@ package com.likhith.ecomproj.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.likhith.ecomproj.model.OrderPlacedEvent;
 import com.likhith.ecomproj.model.OutboxEvent;
-import com.likhith.ecomproj.model.ProcessedEvent;
 import com.likhith.ecomproj.model.Product;
 import com.likhith.ecomproj.repo.OutboxEventRepo;
 import com.likhith.ecomproj.repo.ProcessedEventRepo;
@@ -13,8 +12,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -45,7 +44,7 @@ public class KafkaIdempotentConsumerTest {
     @Autowired
     private OutboxPublisher outboxPublisher;
 
-    @MockBean
+    @MockitoBean
     private OrderEventProducer orderEventProducer;
 
     @Autowired

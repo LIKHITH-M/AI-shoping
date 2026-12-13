@@ -1,6 +1,7 @@
 package com.likhith.ecomproj.config;
 
 import com.likhith.ecomproj.dto.ApiErrorResponse;
+import com.likhith.ecomproj.service.AiRateLimiterService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -52,6 +53,14 @@ public class GlobalExceptionHandler {
         log.warn("Data integrity violation: {} - {}", request.getRequestURI(), ex.getMostSpecificCause().getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ApiErrorResponse(409, "Conflict", "A record with the given details already exists.", request.getRequestURI()));
+    }
+
+    @ExceptionHandler(AiRateLimiterService.RateLimitExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleRateLimit(
+            AiRateLimiterService.RateLimitExceededException ex, HttpServletRequest request) {
+        log.warn("Rate limit exceeded: {} - {}", request.getRequestURI(), ex.getMessage());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(new ApiErrorResponse(429, "Too Many Requests", ex.getMessage(), request.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)

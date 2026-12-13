@@ -38,6 +38,12 @@ const Navbar = ({ onSelectCategory }) => {
         );
         setSearchResults(response.data);
         setNoResults(response.data.length === 0);
+        if (value.trim().length >= 3 && localStorage.getItem("token")) {
+          API.post("/events/behavior", {
+            eventType: "PRODUCT_SEARCHED",
+            metadata: { queryLength: value.trim().length },
+          }).catch(() => {});
+        }
       } catch (error) {
         console.error("Error searching:", error);
       }
@@ -110,7 +116,12 @@ const Navbar = ({ onSelectCategory }) => {
               <ul className="navbar-nav me-auto mb-2 mb-lg-0">
                 <li className="nav-item">
                   <Link className="nav-link active" aria-current="page" to="/">
-                    Home
+                    Traditional Shop
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link fw-semibold text-primary" to="/ai-shop">
+                    <i className="bi bi-stars me-1"></i>AI Shop
                   </Link>
                 </li>
 

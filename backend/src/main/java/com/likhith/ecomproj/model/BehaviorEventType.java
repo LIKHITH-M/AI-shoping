@@ -1,0 +1,13 @@
+package com.likhith.ecomproj.model;
+
+public enum BehaviorEventType {
+    PRODUCT_VIEWED,
+    PRODUCT_SEARCHED,
+    CART_ITEM_ADDED,
+    CART_ITEM_REMOVED,
+    ORDER_PLACED,
+    ORDER_PAID,
+    AI_RECOMMENDATION_SHOWN,
+    AI_RECOMMENDATION_CLICKED,
+    AI_RECOMMENDATION_ACCEPTED
+}

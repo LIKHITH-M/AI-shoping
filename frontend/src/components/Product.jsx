@@ -20,6 +20,13 @@ const Product = () => {
           `/product/${id}`
         );
         setProduct(response.data);
+        if (localStorage.getItem("token")) {
+          API.post("/events/behavior", {
+            eventType: "PRODUCT_VIEWED",
+            productId: Number(id),
+            metadata: { category: response.data.category, brand: response.data.brand },
+          }).catch(() => {});
+        }
         if (response.data.imageName) {
           fetchImage();
         }
@@ -97,11 +104,28 @@ const Product = () => {
             <i style={{ marginBottom: "3rem" }}>{product.brand}</i>
             <p style={{fontWeight:'bold',fontSize:'1rem',margin:'10px 0px 0px'}}>PRODUCT DESCRIPTION :</p>
             <p style={{ marginBottom: "1rem" }}>{product.description}</p>
+            {product.attributes && Object.keys(product.attributes).length > 0 && (
+              <div className="mt-3 mb-3">
+                <p style={{ fontWeight: "bold", fontSize: "0.95rem", marginBottom: "0.5rem" }}>
+                  SPECIFICATIONS :
+                </p>
+                <table className="table table-sm table-bordered">
+                  <tbody>
+                    {Object.entries(product.attributes).map(([key, val]) => (
+                      <tr key={key}>
+                        <th style={{ width: "40%", textTransform: "capitalize" }}>{key}</th>
+                        <td>{String(val)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
 
           <div className="product-price">
             <span style={{ fontSize: "2rem", fontWeight: "bold" }}>
-              {"$" + product.price}
+              {"₹" + product.price}
             </span>
             <button
               className={`cart-btn ${

@@ -1,0 +1,49 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "title": "AI Chat P95 & Mean Latency (ms)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(ai_chat_latency_seconds_bucket[5m])) by (le)) * 1000", "legendFormat": "P95 Chat Latency (ms)" },
+        { "expr": "(rate(ai_chat_latency_seconds_sum[5m]) / rate(ai_chat_latency_seconds_count[5m])) * 1000", "legendFormat": "Avg Chat Latency (ms)" }
+      ]
+    },
+    {
+      "title": "AI, Voice STT & Embedding Failures",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "rate(ai_chat_failures_total[5m])", "legendFormat": "LLM Chat Failures/s" },
+        { "expr": "rate(ai_voice_transcription_failures_total[5m])", "legendFormat": "Groq Whisper STT Failures/s" },
+        { "expr": "rate(ai_embedding_failures_total[5m])", "legendFormat": "Gemini Embedding Failures/s" }
+      ]
+    },
+    {
+      "title": "Outbox Backlog, Active Reservations & Sync Failures",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "outbox_pending_count", "legendFormat": "Pending Outbox Events" },
+        { "expr": "stock_reservations_active", "legendFormat": "Active Stock Reservations" },
+        { "expr": "rate(catalog_sync_failures_total[5m])", "legendFormat": "Catalog Sync Failures/s" }
+      ]
+    },
+    {
+      "title": "Behavior Pipeline Throughput & Cache Hits",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "sum(rate(behavior_events_processed_total[5m])) by (type)", "legendFormat": "{{type}}" },
+        { "expr": "sum(rate(cache_gets_total{result=\"hit\"}[5m])) / sum(rate(cache_gets_total[5m]))", "legendFormat": "Cache Hit Ratio" }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "title": "E-Commerce AI & Polyglot Observability",
+  "uid": "ecom-ai-observability",
+  "version": 1
+}

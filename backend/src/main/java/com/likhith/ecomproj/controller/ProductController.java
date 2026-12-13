@@ -1,7 +1,10 @@
 package com.likhith.ecomproj.controller;
 
+import com.likhith.ecomproj.dto.ProductDetailDTO;
+import com.likhith.ecomproj.dto.ProductPayloadDTO;
 import com.likhith.ecomproj.dto.ProductSummaryDTO;
 import com.likhith.ecomproj.model.Product;
+import com.likhith.ecomproj.service.MediaStorageService;
 import com.likhith.ecomproj.service.ProductService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +17,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
 
 /**
@@ -55,8 +57,8 @@ public class ProductController {
     }
 
     @GetMapping("/product/{id}")
-    public ResponseEntity<Product> getProduct(@PathVariable int id) {
-        Product product = service.getProduct(id);
+    public ResponseEntity<ProductDetailDTO> getProduct(@PathVariable int id) {
+        ProductDetailDTO product = service.getProductDetail(id);
         if (product != null) {
             return new ResponseEntity<>(product, HttpStatus.OK);
         } else {
@@ -65,11 +67,15 @@ public class ProductController {
     }
 
     @PostMapping("/product")
-    public ResponseEntity<?> addProduct(@RequestPart Product product, @RequestPart MultipartFile imageFile) {
+    public ResponseEntity<?> addProduct(
+            @RequestPart ProductPayloadDTO product,
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
         try {
-            Product product1 = service.addProduct(product, imageFile);
-            log.info("Product created successfully with ID: {}", product1.getId());
-            return new ResponseEntity<>(product1, HttpStatus.CREATED);
+            ProductDetailDTO created = service.addProduct(product, imageFile);
+            log.info("Product created successfully with ID: {}", created.getId());
+            return new ResponseEntity<>(created, HttpStatus.CREATED);
+        } catch (IllegalArgumentException badReq) {
+            return new ResponseEntity<>(badReq.getMessage(), HttpStatus.BAD_REQUEST);
         } catch (Exception e) {
             log.error("Failed to add product: {}", e.getMessage());
             return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -78,19 +84,18 @@ public class ProductController {
 
     @GetMapping("/product/{productId}/image")
     public ResponseEntity<byte[]> getImageByProductId(@PathVariable int productId) {
-        Product product = service.getProduct(productId);
-        if (product == null || product.getImageData() == null) {
+        MediaStorageService.RetrievedObject image = service.getProductImage(productId);
+        if (image == null || image.bytes() == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        byte[] imageFile = product.getImageData();
         return ResponseEntity.ok()
-                .contentType(MediaType.valueOf(product.getImageType() != null ? product.getImageType() : "image/jpeg"))
-                .body(imageFile);
+                .contentType(MediaType.valueOf(image.contentType() != null ? image.contentType() : "image/jpeg"))
+                .body(image.bytes());
     }
 
     @PutMapping("/product/{id}")
-    public ResponseEntity<String> updateProduct(@PathVariable int id, 
-                                                @RequestPart Product product, 
+    public ResponseEntity<String> updateProduct(@PathVariable int id,
+                                                @RequestPart ProductPayloadDTO product,
                                                 @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
         try {
             Product updated = service.updateProduct(id, product, imageFile);

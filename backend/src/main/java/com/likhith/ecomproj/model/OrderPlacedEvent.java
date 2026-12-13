@@ -24,6 +24,7 @@ public class OrderPlacedEvent implements Serializable {
     private String orderId;
     private BigDecimal totalAmount;
     private List<OrderItem> items;
+    private boolean stockAlreadyDeducted = false;
 
     @Data
     @NoArgsConstructor

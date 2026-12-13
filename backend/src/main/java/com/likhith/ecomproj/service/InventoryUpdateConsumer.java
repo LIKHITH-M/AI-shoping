@@ -56,43 +56,47 @@ public class InventoryUpdateConsumer {
             return;
         }
 
-        // 2. Process inventory updates using Optimistic Locking retry loop
-        for (OrderPlacedEvent.OrderItem item : event.getItems()) {
-            boolean updated = false;
-            int attempt = 0;
+        // 2. Process inventory updates only if checkout did not already deduct stock atomically
+        if (event.isStockAlreadyDeducted()) {
+            log.info("Order {} stock already deducted atomically during checkout; recording idempotency marker.", event.getOrderId());
+        } else {
+            for (OrderPlacedEvent.OrderItem item : event.getItems()) {
+                boolean updated = false;
+                int attempt = 0;
 
-            while (!updated && attempt < MAX_RETRIES) {
-                attempt++;
-                try {
-                    Product updatedProduct = productService.decrementStockWithOptimisticLocking(
-                            item.getProductId(),
-                            item.getQuantity()
-                    );
-                    log.info("Stock updated for product '{}' (ID: {}). New Stock: {}, Version: {}",
-                            updatedProduct.getName(), item.getProductId(),
-                            updatedProduct.getStockQuantity(), updatedProduct.getVersion());
-                    updated = true;
-                } catch (ObjectOptimisticLockingFailureException ex) {
-                    log.warn("Optimistic locking conflict on product ID {} (attempt {}/{}). Another transaction modified this product concurrently: {}",
-                            item.getProductId(), attempt, MAX_RETRIES, ex.getMessage());
-                    if (attempt < MAX_RETRIES) {
-                        try {
-                            Thread.sleep(RETRY_DELAY_MS * attempt);
-                        } catch (InterruptedException ie) {
-                            Thread.currentThread().interrupt();
-                            break;
+                while (!updated && attempt < MAX_RETRIES) {
+                    attempt++;
+                    try {
+                        Product updatedProduct = productService.decrementStockWithOptimisticLocking(
+                                item.getProductId(),
+                                item.getQuantity()
+                        );
+                        log.info("Stock updated for product '{}' (ID: {}). New Stock: {}, Version: {}",
+                                updatedProduct.getName(), item.getProductId(),
+                                updatedProduct.getStockQuantity(), updatedProduct.getVersion());
+                        updated = true;
+                    } catch (ObjectOptimisticLockingFailureException ex) {
+                        log.warn("Optimistic locking conflict on product ID {} (attempt {}/{}). Another transaction modified this product concurrently: {}",
+                                item.getProductId(), attempt, MAX_RETRIES, ex.getMessage());
+                        if (attempt < MAX_RETRIES) {
+                            try {
+                                Thread.sleep(RETRY_DELAY_MS * attempt);
+                            } catch (InterruptedException ie) {
+                                Thread.currentThread().interrupt();
+                                break;
+                            }
+                        } else {
+                            log.error("Failed to update stock for product ID {} after {} attempts due to persistent optimistic lock conflicts.",
+                                    item.getProductId(), MAX_RETRIES);
+                            throw ex; // Re-throw to trigger Kafka DLT recoverer
                         }
-                    } else {
-                        log.error("Failed to update stock for product ID {} after {} attempts due to persistent optimistic lock conflicts.",
-                                item.getProductId(), MAX_RETRIES);
-                        throw ex; // Re-throw to trigger Kafka DLT recoverer
+                    } catch (IllegalArgumentException | IllegalStateException businessEx) {
+                        log.error("Stock update rejected for product ID {}: {}", item.getProductId(), businessEx.getMessage());
+                        break; // Non-retryable business validation error
+                    } catch (Exception ex) {
+                        log.error("Unexpected error updating inventory for product ID {}: {}", item.getProductId(), ex.getMessage());
+                        throw ex; // Re-throw for Kafka retry/DLT
                     }
-                } catch (IllegalArgumentException | IllegalStateException businessEx) {
-                    log.error("Stock update rejected for product ID {}: {}", item.getProductId(), businessEx.getMessage());
-                    break; // Non-retryable business validation error
-                } catch (Exception ex) {
-                    log.error("Unexpected error updating inventory for product ID {}: {}", item.getProductId(), ex.getMessage());
-                    throw ex; // Re-throw for Kafka retry/DLT
                 }
             }
         }

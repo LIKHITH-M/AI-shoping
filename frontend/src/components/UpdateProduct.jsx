@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import API from "../axios";
+import CategoryAttributesEditor from "./CategoryAttributesEditor";
 
 const UpdateProduct = () => {
   const { id } = useParams();
@@ -16,6 +17,7 @@ const UpdateProduct = () => {
     releaseDate: "",
     available: false,
     stockQuantity: "",
+    attributes: {},
   });
 
   useEffect(() => {
@@ -26,14 +28,21 @@ const UpdateProduct = () => {
         );
 
         setProduct(response.data);
+        setUpdateProduct({ ...response.data, attributes: response.data.attributes || {} });
 
-        const responseImage = await API.get(
-          `/product/${id}/image`,
-          { responseType: "blob" }
-        );
-        const imageFile = await converUrlToFile(responseImage.data, response.data.imageName)
-        setImage(imageFile);
-        setUpdateProduct(response.data);
+        try {
+          const responseImage = await API.get(
+            `/product/${id}/image`,
+            { responseType: "blob" }
+          );
+          const imageFile = await converUrlToFile(
+            responseImage.data,
+            response.data.imageName || `product-${id}.jpg`
+          );
+          setImage(imageFile);
+        } catch (imgErr) {
+          console.warn("No existing image found for product:", id);
+        }
       } catch (error) {
         console.error("Error fetching product:", error);
       }
@@ -217,6 +226,11 @@ const UpdateProduct = () => {
               id="imageUrl"
             />
           </div>
+          <CategoryAttributesEditor
+            category={updateProduct.category}
+            attributes={updateProduct.attributes || {}}
+            onChange={(attrs) => setUpdateProduct({ ...updateProduct, attributes: attrs })}
+          />
           <div className="col-12">
             <div className="form-check">
               <input

@@ -5,8 +5,10 @@ import com.likhith.ecomproj.model.CartItem;
 import com.likhith.ecomproj.service.CartService;
 import com.likhith.ecomproj.service.OrderService;
 import com.likhith.ecomproj.service.RazorPayService;
+import com.likhith.ecomproj.service.StockReservationService;
 import com.razorpay.RazorpayException;
 import lombok.extern.slf4j.Slf4j;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -38,6 +40,9 @@ public class PaymentController {
 
     @Autowired
     private CartService cartService;
+
+    @Autowired(required = false)
+    private StockReservationService stockReservationService;
 
     @Value("${razorpay.api.key}")
     private String razorpayKeyId;
@@ -82,11 +87,21 @@ public class PaymentController {
 
         try {
             String order = razorPayService.createOrder(finalAmount, currency, finalReceipt);
+            String razorpayOrderId = new JSONObject(order).optString("id", "");
+            if (stockReservationService != null && !razorpayOrderId.isBlank()) {
+                stockReservationService.reserveStockForOrder(
+                        username, razorpayOrderId, itemsToPrice, serverTotal, currency);
+            }
             Map<String, Object> response = new HashMap<>();
             response.put("order", order);
             response.put("razorpayKeyId", razorpayKeyId);
             response.put("serverCalculatedAmount", finalAmount);
             return new ResponseEntity<>(response, HttpStatus.OK);
+        } catch (IllegalStateException stockEx) {
+            log.warn("Stock reservation failed during payment order creation for user {}: {}", username, stockEx.getMessage());
+            Map<String, String> error = new HashMap<>();
+            error.put("error", stockEx.getMessage());
+            return new ResponseEntity<>(error, HttpStatus.CONFLICT);
         } catch (RazorpayException e) {
             log.error("Failed to create Razorpay order for user {}: {}", username, e.getMessage());
             Map<String, String> error = new HashMap<>();

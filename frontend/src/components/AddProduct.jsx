@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import API from "../axios";
+import CategoryAttributesEditor from "./CategoryAttributesEditor";
 
 const AddProduct = () => {
   const [product, setProduct] = useState({
@@ -11,6 +12,7 @@ const AddProduct = () => {
     stockQuantity: "",
     releaseDate: "",
     available: false,
+    attributes: {},
   });
   const [image, setImage] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -113,7 +115,7 @@ const AddProduct = () => {
             <input
               type="number"
               className="form-control"
-              placeholder="Eg: $1000"
+              placeholder="Eg: ₹1000"
               onChange={handleInputChange}
               value={product.price}
               name="price"
@@ -184,6 +186,11 @@ const AddProduct = () => {
               onChange={handleImageChange}
             />
           </div>
+          <CategoryAttributesEditor
+            category={product.category}
+            attributes={product.attributes}
+            onChange={(attrs) => setProduct({ ...product, attributes: attrs })}
+          />
           <div className="col-12">
             <div className="form-check">
               <input

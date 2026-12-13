@@ -68,4 +68,20 @@ public class KafkaConfig {
     public KafkaTemplate<String, OrderPlacedEvent> kafkaTemplate() {
         return new KafkaTemplate<>(producerFactory());
     }
+
+    @Bean
+    public ProducerFactory<String, Object> genericProducerFactory() {
+        Map<String, Object> config = new HashMap<>();
+        config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        config.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
+        config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
+        config.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, 3000);
+        applySecurityConfigs(config);
+        return new DefaultKafkaProducerFactory<>(config);
+    }
+
+    @Bean(name = "genericKafkaTemplate")
+    public KafkaTemplate<String, Object> genericKafkaTemplate() {
+        return new KafkaTemplate<>(genericProducerFactory());
+    }
 }

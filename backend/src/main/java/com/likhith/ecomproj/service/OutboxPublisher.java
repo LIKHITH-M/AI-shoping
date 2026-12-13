@@ -1,11 +1,14 @@
 package com.likhith.ecomproj.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.likhith.ecomproj.model.CatalogEvent;
 import com.likhith.ecomproj.model.OrderPlacedEvent;
 import com.likhith.ecomproj.model.OutboxEvent;
 import com.likhith.ecomproj.repo.OutboxEventRepo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -40,6 +43,10 @@ public class OutboxPublisher {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired(required = false)
+    @Qualifier("genericKafkaTemplate")
+    private KafkaTemplate<String, Object> genericKafkaTemplate;
+
     @Scheduled(fixedDelay = 5000) // Poll every 5 seconds
     public void publishPendingEvents() {
         List<OutboxEvent> pending = outboxEventRepo
@@ -55,6 +62,15 @@ public class OutboxPublisher {
                     OrderPlacedEvent orderEvent = objectMapper.readValue(
                             event.getPayload(), OrderPlacedEvent.class);
                     orderEventProducer.publishOrderPlacedEvent(orderEvent);
+                } else if (event.getEventType() != null && event.getEventType().startsWith("PRODUCT_")
+                        || "INVENTORY_UPDATED".equals(event.getEventType())) {
+                    CatalogEvent catalogEvent = objectMapper.readValue(event.getPayload(), CatalogEvent.class);
+                    if (catalogEvent.getEventId() == null) {
+                        catalogEvent.setEventId(event.getEventId());
+                    }
+                    if (genericKafkaTemplate != null) {
+                        genericKafkaTemplate.send("catalog-events", event.getAggregateId(), catalogEvent);
+                    }
                 }
 
                 event.setStatus("PUBLISHED");
