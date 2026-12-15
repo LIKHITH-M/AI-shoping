@@ -136,4 +136,7 @@ frontend/blob-report/
 analytics/data/
 analytics/output/bench/
 
+# Documentation (local only, except root README.md)
+*.md
+!/README.md
 
