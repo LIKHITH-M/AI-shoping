@@ -20,3 +20,11 @@
 ## ADR-005: Single-Process Baseline vs PySpark Distributed Processing
 - **Decision:** Keep an incremental Java/SQL baseline (`CustomerProfileService`) and a single-process Python baseline (`analytics/baseline_pipeline.py`) for online and small/medium batches (`<= 50k` events ran in `364.15 ms` / `137,305 events/sec` locally), and isolate PySpark (`analytics/spark_pipeline.py`) under the on-demand Docker `analytics` profile for large historical replays, Kafka Structured Streaming windowing, and distributed FP-Growth mining.
 - **Rationale:** Spark driver startup overhead is unnecessary for small datasets (<100k events), whereas Spark provides horizontal scalability and watermarked late-event streaming when interaction volume grows.
+
+## ADR-006: Runtime, Dependency & Local Port Compatibility Fixes
+- **Decision:**
+  1. Normalize legacy Windows JVM timezone `Asia/Calcutta` → `Asia/Kolkata` in `EcomProjApplication.main` so PostgreSQL 16 containers accept JDBC startup handshakes.
+  2. Import `com.squareup.okhttp3:okhttp-bom:4.12.0` in `backend/pom.xml` `<dependencyManagement>` to prevent `razorpay-java:1.4.8` from pulling `okhttp:3.10.0` ahead of `google-genai:1.17.0` (`connectTimeout(Duration)`).
+  3. Use Spring Data `new WildcardIndex("attributes")` (which automatically appends `.$**`) in `MongoCatalogConfig` and strip `--` comment headers per `;`-delimited statement in `PostgresPolyglotInitializer`.
+  4. Map default dev containers in `docker-compose.yml` and `.env` to `5433` (Postgres), `6380` (Redis), and `27018` (MongoDB) to avoid collisions with local host database instances on `5432`/`6379`/`27017`.
+- **Rationale:** Ensures `spring-boot:run`, `pgvector` HNSW/FTS DDL, and MongoDB wildcard indexing succeed reliably out of the box on Windows development workstations.

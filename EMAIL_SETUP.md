@@ -1,79 +1,45 @@
 # Email Setup & Configuration Guide
 
-Order confirmation emails are sent asynchronously by `EmailNotificationConsumer` via the **Resend HTTP API** (`ResendEmailService`, HTTPS Port 443). This avoids outbound SMTP port blocks on cloud free tiers (such as Render).
+Order confirmation emails are sent asynchronously by [EmailNotificationConsumer.java](backend/src/main/java/com/likhith/ecomproj/service/EmailNotificationConsumer.java) via the **Resend HTTP API** ([ResendEmailService.java](backend/src/main/java/com/likhith/ecomproj/service/ResendEmailService.java), HTTPS Port `443`). This avoids outbound SMTP port blocks on cloud free tiers such as Render.
 
-> **Note:** Legacy Gmail SMTP (`JavaMailSender`) is still configured in `application.properties` (Port `465` SSL) solely for the diagnostic endpoint `GET /api/test/send-email?to=...`.
+> **Important:**
+> - Order emails only dispatch when **Kafka is enabled** (`KAFKA_ENABLED=true`) and an order triggers `OutboxPublisher` → `order-events`.
+> - Legacy Gmail SMTP (`JavaMailSender`) in `application.properties` (Port `465` SSL) is reserved strictly for the diagnostic endpoint `GET /api/test/send-email?to=...` (`ADMIN` role).
 
 ---
 
 ## 📧 Primary Setup: Resend HTTP API (`ResendEmailService`)
 
-Set the following environment variables (locally or in your Render dashboard):
+Configure these variables in your local `.env` (gitignored) or cloud host environment (never commit API keys to `application.properties`):
 
-| Variable | Purpose | Default |
+| Variable | Purpose | Default / Example |
 |---|---|---|
-| `RESEND_API_KEY` | API key from [https://resend.com](https://resend.com) | *(required for live emails)* |
+| `RESEND_API_KEY` | API key from [resend.com](https://resend.com) | *(required to deliver emails)* |
 | `RESEND_FROM_EMAIL` | Verified sender address | `onboarding@resend.dev` |
-| `RESEND_TEST_RECIPIENT` | Fallback recipient used when Resend's testing domain blocks sending to arbitrary emails | `likithgowdam10@gmail.com` |
+| `RESEND_TEST_RECIPIENT` | Fallback recipient on Resend free testing domain | `your_verified_owner_email@example.com` |
+
+> **Resend Testing Domain Behavior:** On `onboarding@resend.dev`, Resend only delivers to your verified Resend account email unless you verify a custom domain. `ResendEmailService` automatically falls back to `RESEND_TEST_RECIPIENT` in non-domain testing setups.
 
 ---
 
-## 🛠️ Legacy Setup: Gmail SMTP (for `/api/test/send-email`)
+## 🛠️ Legacy Diagnostic Setup: Gmail SMTP (`/api/test/send-email`)
 
-### Step 1: Generate a Gmail App Password
+If you want to test the admin-only `/api/test/send-email` diagnostic route:
 
-Google requires an **App Password** for applications sending emails via SMTP.
-
-1. Go to your **Google Account**: [https://myaccount.google.com/](https://myaccount.google.com/)
-2. Navigate to **Security** on the left menu.
-3. Under *How you sign in to Google*, make sure **2-Step Verification** is turned **ON**.
-4. Search for **"App passwords"** in the top search bar, or go directly to:  
-   👉 [https://myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
-5. Enter an App Name (e.g., `E-Commerce Store`) and click **Create**.
-6. Google will generate a **16-character code** (e.g., `abcd efgh ijkl mnop`).
-7. **Copy this 16-character code** (ignore spaces or remove them).
-
----
-
-### Step 2: Update `application.properties`
-
-Open `backend/src/main/resources/application.properties` and update the SMTP section (lines 53–58):
-
-```properties
-# =============================================
-# Email / SMTP Configuration
-# =============================================
-spring.mail.host=smtp.gmail.com
-spring.mail.port=587
-spring.mail.username=YOUR_NEW_EMAIL@gmail.com
-spring.mail.password=YOUR_16_DIGIT_APP_PASSWORD
-spring.mail.properties.mail.smtp.auth=true
-spring.mail.properties.mail.smtp.starttls.enable=true
-```
-
-> ⚠️ **Important:**
-> - `spring.mail.username` MUST be a full valid email address without `www.` (e.g., `myname@gmail.com`).
-> - `spring.mail.password` MUST be the 16-character App Password from Step 1.
-
----
-
-### Step 3: Restart Backend & Test
-
-1. Stop your backend server if running.
-2. Restart it in your terminal:
+1. Enable **2-Step Verification** on your Google Account and generate a **16-character App Password** at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+2. Pass credentials via environment variables (do **not** hardcode into `application.properties`):
    ```powershell
-   cd "backend"
-   mvn spring-boot:run
+   $env:SPRING_MAIL_USERNAME="your_email@gmail.com"
+   $env:SPRING_MAIL_PASSWORD="your_16_char_app_password"
    ```
-3. Place an order on the website.
-4. Check the customer's inbox for the order confirmation email!
+   *(Configured in [application.properties](backend/src/main/resources/application.properties) via `SPRING_MAIL_HOST=smtp.gmail.com`, `SPRING_MAIL_PORT=465`.)*
 
 ---
 
-## ❓ Troubleshooting Email Errors
+## ❓ Troubleshooting
 
-| Error | Cause | Solution |
-|-------|-------|----------|
-| `535 5.7.8 Authentication Failed` | Wrong username/password or regular password used instead of App Password | Ensure 2-Step Verification is ON and use a 16-character Google App Password. |
-| `550 5.1.1 User unknown` | Invalid sender or receiver email format | Remove any `www.` or typos from `spring.mail.username`. |
-| `MailSendException: Mail server connection failed` | Port 587 blocked by firewall/antivirus | Ensure `spring.mail.port=587` and internet connection is active. |
+| Issue | Cause | Fix |
+|---|---|---|
+| No email sent after checkout | `KAFKA_ENABLED=false` | Start `--profile kafka` and set `KAFKA_ENABLED=true` in `.env` |
+| Resend `403` / validation error on recipient | Using `onboarding@resend.dev` for an unverified recipient | Verify a domain on Resend or set `RESEND_TEST_RECIPIENT` to your Resend owner email |
+| `535 5.7.8 Authentication Failed` on `/api/test/send-email` | Regular password instead of App Password | Use a 16-char Google App Password via `SPRING_MAIL_PASSWORD` |

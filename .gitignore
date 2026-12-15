@@ -130,4 +130,10 @@ frontend/playwright-report/
 frontend/test-results/
 frontend/blob-report/
 
+# Python / Analytics generated cache & datasets
+**/__pycache__/
+*.pyc
+analytics/data/
+analytics/output/bench/
+
 
