@@ -58,115 +58,122 @@ const Home = ({ selectedCategory }) => {
   }
   return (
     <>
-      <div
-        className="grid"
-        style={{
-          marginTop: "64px",
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-          gap: "20px",
-          padding: "20px",
-        }}
-      >
+      <div className="grid">
         {filteredProducts.length === 0 ? (
           <h2
             className="text-center"
             style={{
+              gridColumn: "1 / -1",
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
+              padding: "4rem 0",
             }}
           >
             No Products Available
           </h2>
         ) : (
           filteredProducts.map((product) => {
-            const { id, brand, name, price, available, imageUrl } =
-              product;
-            const cardStyle = {
-              width: "18rem",
-              height: "12rem",
-              boxShadow: "rgba(0, 0, 0, 0.24) 0px 2px 3px",
-              backgroundColor: available ? "#fff" : "#ccc",
-            };
+            const { id, brand, name, price, available, imageUrl } = product;
             return (
               <div
-                className="card mb-3"
+                className="card"
                 style={{
-                  width: "250px",
-                  height: "360px",
-                  boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
-                  borderRadius: "10px",
-                  overflow: "hidden",
-                  backgroundColor: available ? "#fff" : "#ccc",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: 'flex-start',
-                  alignItems: 'stretch'
+                  boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+                  backgroundColor: available ? undefined : "#ccc",
                 }}
                 key={id}
               >
                 <Link
                   to={`/product/${id}`}
-                  style={{ textDecoration: "none", color: "inherit" }}
+                  style={{
+                    textDecoration: "none",
+                    color: "inherit",
+                    display: "flex",
+                    flexDirection: "column",
+                    flex: 1,
+                    height: "100%",
+                  }}
                 >
                   <img
                     src={imageUrl}
                     alt={name}
                     style={{
                       width: "100%",
-                      height: "150px",
+                      height: "170px",
                       objectFit: "cover",
-                      padding: "5px",
-                      margin: "0",
-                      borderRadius: "10px 10px 10px 10px",
+                      display: "block",
+                      padding: "8px",
+                      borderRadius: "14px",
                     }}
                   />
                   <div
                     className="card-body"
                     style={{
-                      flexGrow: 1,
+                      flex: 1,
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "space-between",
-                      padding: "10px",
+                      padding: "12px 14px 16px",
+                      gap: "8px",
                     }}
                   >
                     <div>
                       <h5
                         className="card-title"
-                        style={{ margin: "0 0 10px 0", fontSize: "1.2rem" }}
+                        title={name}
+                        style={{
+                          margin: "0 0 6px 0",
+                          fontSize: "1.05rem",
+                          lineHeight: "1.35",
+                          minHeight: "2.7em",
+                          display: "-webkit-box",
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                        }}
                       >
                         {name.toUpperCase()}
                       </h5>
                       <i
                         className="card-brand"
-                        style={{ fontStyle: "italic", fontSize: "0.8rem" }}
+                        style={{
+                          fontStyle: "italic",
+                          fontSize: "0.82rem",
+                          display: "block",
+                        }}
                       >
                         {"~ " + brand}
                       </i>
                     </div>
-                    <hr className="hr-line" style={{ margin: "10px 0" }} />
-                    <div className="home-cart-price">
-                      <h5
-                        className="card-text"
-                        style={{ fontWeight: "600", fontSize: "1.1rem", marginBottom: '5px' }}
+                    <div style={{ marginTop: "auto" }}>
+                      <hr className="hr-line" style={{ margin: "10px 0" }} />
+                      <div className="home-cart-price" style={{ marginBottom: "10px" }}>
+                        <h5
+                          className="card-text"
+                          style={{ fontWeight: "600", fontSize: "1.1rem", margin: 0 }}
+                        >
+                          <i className="bi bi-currency-rupee"></i>
+                          {price}
+                        </h5>
+                      </div>
+                      <button
+                        className="btn-hover color-9"
+                        style={{
+                          margin: 0,
+                          width: "100%",
+                          height: "42px",
+                          display: "block",
+                        }}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          addToCart(product);
+                        }}
+                        disabled={!available}
                       >
-                        <i className="bi bi-currency-rupee"></i>
-                        {price}
-                      </h5>
+                        {available ? "Add to Cart" : "Out of Stock"}
+                      </button>
                     </div>
-                    <button
-                      className="btn-hover color-9"
-                      style={{ margin: '10px 25px 0px ' }}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        addToCart(product);
-                      }}
-                      disabled={!available}
-                    >
-                      {available ? "Add to Cart" : "Out of Stock"}
-                    </button>
                   </div>
                 </Link>
               </div>

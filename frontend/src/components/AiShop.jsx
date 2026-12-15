@@ -392,7 +392,7 @@ const AiShop = () => {
                   >
                     <div
                       className={`p-2 px-3 rounded-3 ${
-                        m.role === "user" ? "bg-primary text-white" : "bg-light border"
+                        m.role === "user" ? "bg-primary text-white" : "bg-body-tertiary border"
                       }`}
                       style={{ maxWidth: "82%", whiteSpace: "pre-wrap" }}
                     >
@@ -442,7 +442,7 @@ const AiShop = () => {
             {/* Voice Review Box */}
             {(isTranscribing || voiceDraft) && (
               <div className="px-3 pb-2">
-                <div className="border rounded p-2 bg-light">
+                <div className="border rounded p-2 bg-body-tertiary">
                   <label className="form-label small fw-semibold mb-1">
                     {isTranscribing ? "Transcribing voice with Groq Whisper..." : "Review / Edit Voice Transcription:"}
                   </label>
@@ -467,7 +467,7 @@ const AiShop = () => {
             )}
 
             {/* Input & Voice Controls */}
-            <div className="card-footer bg-white">
+            <div className="card-footer bg-body-tertiary">
               <form
                 className="d-flex gap-2"
                 onSubmit={(e) => {
@@ -488,6 +488,7 @@ const AiShop = () => {
                     className="btn btn-outline-secondary"
                     onClick={startRecording}
                     title="Voice Shopping"
+                    aria-label="Voice Shopping"
                   >
                     <i className="bi bi-mic-fill"></i>
                   </button>
@@ -541,7 +542,7 @@ const AiShop = () => {
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <h5 className="mb-0">Verified Catalog Matches</h5>
                 {selectedCompareIds.length >= 2 && (
-                  <button className="btn btn-outline-dark btn-sm" onClick={handleCompareSelected}>
+                  <button className="btn btn-outline-primary btn-sm" onClick={handleCompareSelected}>
                     Compare Selected ({selectedCompareIds.length})
                   </button>
                 )}
@@ -623,7 +624,7 @@ const AiShop = () => {
               <div className="card-header fw-bold">Side-by-Side Product Comparison</div>
               <div className="table-responsive">
                 <table className="table table-bordered table-sm mb-0">
-                  <thead className="table-light">
+                  <thead>
                     <tr>
                       <th>Attribute</th>
                       {comparison.products.map((p) => (

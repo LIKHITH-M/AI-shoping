@@ -1,0 +1,531 @@
+{
+  "categories": [
+    "Laptops",
+    "Mobile",
+    "Headphones",
+    "Clothing",
+    "Electronics"
+  ],
+  "products": [
+    {
+      "name": "Apple MacBook Air M3 13-inch",
+      "brand": "Apple",
+      "category": "Laptops",
+      "price": 114900.00,
+      "stockQuantity": 18,
+      "releaseDate": "2024-03-08",
+      "imageFile": "macbook-air-m3.jpg",
+      "description": "Ultra-thin fanless laptop powered by the Apple M3 8-core chip, Liquid Retina display, MagSafe charging, and all-day 18-hour battery life.",
+      "attributes": {
+        "Processor": "Apple M3 (8-core CPU)",
+        "RAM": "16 GB Unified Memory",
+        "Storage": "512 GB SSD",
+        "GPU": "10-core Apple GPU",
+        "Battery Capacity": "52.6 Wh (up to 18 hrs)",
+        "Display Size": "13.6-inch Liquid Retina"
+      },
+      "metadata": {
+        "warranty": "1 Year AppleCare",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Dell XPS 15 OLED",
+      "brand": "Dell",
+      "category": "Laptops",
+      "price": 164990.00,
+      "stockQuantity": 12,
+      "releaseDate": "2024-02-14",
+      "imageFile": "dell-xps-15.jpg",
+      "description": "CNC-machined aluminum creator laptop featuring a 3.5K InfinityEdge OLED touch display, 13th Gen Intel Core i7, and NVIDIA GeForce RTX 4060 graphics.",
+      "attributes": {
+        "Processor": "Intel Core i7-13700H",
+        "RAM": "16 GB DDR5",
+        "Storage": "1 TB NVMe SSD",
+        "GPU": "NVIDIA GeForce RTX 4060 8GB",
+        "Battery Capacity": "86 Wh",
+        "Display Size": "15.6-inch 3.5K OLED Touch"
+      },
+      "metadata": {
+        "warranty": "1 Year Dell Premium Support",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Lenovo ThinkPad X1 Carbon Gen 11",
+      "brand": "Lenovo",
+      "category": "Laptops",
+      "price": 142500.00,
+      "stockQuantity": 15,
+      "releaseDate": "2024-01-20",
+      "imageFile": "thinkpad-x1-carbon.jpg",
+      "description": "Featherweight carbon-fiber enterprise ultrabook with legendary ThinkPad keyboard, MIL-STD-810H durability, and rapid-charge battery.",
+      "attributes": {
+        "Processor": "Intel Core i7-1365U vPro",
+        "RAM": "16 GB LPDDR5",
+        "Storage": "512 GB PCIe Gen4 SSD",
+        "GPU": "Intel Iris Xe Graphics",
+        "Battery Capacity": "57 Wh",
+        "Display Size": "14.0-inch WUXGA Anti-Glare"
+      },
+      "metadata": {
+        "warranty": "3 Year Premier Onsite",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "ASUS ROG Zephyrus G14",
+      "brand": "ASUS",
+      "category": "Laptops",
+      "price": 134990.00,
+      "stockQuantity": 10,
+      "releaseDate": "2024-04-05",
+      "imageFile": "asus-rog-zephyrus.jpg",
+      "description": "Compact 14-inch gaming and content creation powerhouse with a 120Hz Nebula OLED panel, Ryzen 9 processor, and RTX 4060 GPU.",
+      "attributes": {
+        "Processor": "AMD Ryzen 9 8945HS",
+        "RAM": "16 GB LPDDR5X",
+        "Storage": "1 TB PCIe 4.0 SSD",
+        "GPU": "NVIDIA GeForce RTX 4060 8GB",
+        "Battery Capacity": "73 Wh",
+        "Display Size": "14.0-inch 3K 120Hz OLED"
+      },
+      "metadata": {
+        "warranty": "1 Year Global Warranty",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "HP Spectre x360 14",
+      "brand": "HP",
+      "category": "Laptops",
+      "price": 128900.00,
+      "stockQuantity": 14,
+      "releaseDate": "2024-03-22",
+      "imageFile": "hp-spectre-x360.jpg",
+      "description": "Versatile 2-in-1 convertible laptop with 360-degree hinge, 2.8K OLED touchscreen, Bang & Olufsen quad speakers, and included tilt pen.",
+      "attributes": {
+        "Processor": "Intel Core Ultra 7 155H",
+        "RAM": "16 GB LPDDR5x",
+        "Storage": "1 TB NVMe SSD",
+        "GPU": "Intel Arc Graphics",
+        "Battery Capacity": "68 Wh",
+        "Display Size": "14.0-inch 2.8K OLED 120Hz"
+      },
+      "metadata": {
+        "warranty": "1 Year HP Onsite",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Apple iPhone 15 Pro",
+      "brand": "Apple",
+      "category": "Mobile",
+      "price": 129900.00,
+      "stockQuantity": 25,
+      "releaseDate": "2024-01-10",
+      "imageFile": "iphone-15-pro.jpg",
+      "description": "Aerospace-grade titanium smartphone powered by the A17 Pro chip, customizable Action button, USB-C 10Gbps transfer, and 48MP Pro camera system.",
+      "attributes": {
+        "Processor": "Apple A17 Pro (3nm)",
+        "RAM": "8 GB",
+        "Storage": "256 GB",
+        "Display Size": "6.1-inch Super Retina XDR 120Hz",
+        "Battery Capacity": "3274 mAh",
+        "Camera": "48MP Main + 12MP Ultra Wide + 12MP 3x Telephoto"
+      },
+      "metadata": {
+        "connectivity": "5G, Wi-Fi 6E, USB-C",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Samsung Galaxy S24 Ultra",
+      "brand": "Samsung",
+      "category": "Mobile",
+      "price": 124999.00,
+      "stockQuantity": 20,
+      "releaseDate": "2024-01-31",
+      "imageFile": "galaxy-s24-ultra.jpg",
+      "description": "Flagship Galaxy AI smartphone with titanium frame, built-in S Pen, anti-reflective QHD+ AMOLED screen, and 200MP quad telephoto camera.",
+      "attributes": {
+        "Processor": "Snapdragon 8 Gen 3 for Galaxy",
+        "RAM": "12 GB",
+        "Storage": "256 GB",
+        "Display Size": "6.8-inch QHD+ Dynamic AMOLED 2X",
+        "Battery Capacity": "5000 mAh",
+        "Camera": "200MP Main + 50MP 5x + 10MP 3x + 12MP Ultra Wide"
+      },
+      "metadata": {
+        "connectivity": "5G, Wi-Fi 7, UWB",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "OnePlus 12 5G",
+      "brand": "OnePlus",
+      "category": "Mobile",
+      "price": 64999.00,
+      "stockQuantity": 30,
+      "releaseDate": "2024-02-06",
+      "imageFile": "oneplus-12.jpg",
+      "description": "High-speed flagship featuring Hasselblad 4th-gen camera tuning, 100W SUPERVOOC wired charging, 50W wireless charging, and 4500-nit ProXDR display.",
+      "attributes": {
+        "Processor": "Snapdragon 8 Gen 3",
+        "RAM": "12 GB LPDDR5X",
+        "Storage": "256 GB UFS 4.0",
+        "Display Size": "6.82-inch 2K LTPO AMOLED 120Hz",
+        "Battery Capacity": "5400 mAh",
+        "Camera": "50MP Sony LYT-808 + 64MP 3x Periscope + 48MP Ultra Wide"
+      },
+      "metadata": {
+        "charging": "100W SUPERVOOC",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Google Pixel 8 Pro",
+      "brand": "Google",
+      "category": "Mobile",
+      "price": 99999.00,
+      "stockQuantity": 16,
+      "releaseDate": "2024-01-18",
+      "imageFile": "pixel-8-pro.jpg",
+      "description": "Google Tensor G3 flagship with Super Actua display, Best Take and Magic Editor AI photography tools, and seven years of OS updates.",
+      "attributes": {
+        "Processor": "Google Tensor G3",
+        "RAM": "12 GB",
+        "Storage": "128 GB",
+        "Display Size": "6.7-inch LTPO OLED 120Hz",
+        "Battery Capacity": "5050 mAh",
+        "Camera": "50MP Octa PD + 48MP 5x Telephoto + 48MP Ultra Wide"
+      },
+      "metadata": {
+        "osSupport": "7 Years Android Updates",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Nothing Phone (2)",
+      "brand": "Nothing",
+      "category": "Mobile",
+      "price": 39999.00,
+      "stockQuantity": 35,
+      "releaseDate": "2024-02-19",
+      "imageFile": "nothing-phone-2.jpg",
+      "description": "Distinctive transparent-back smartphone with customizable Glyph LED interface, clean Nothing OS 2.5, and smooth LTPO OLED screen.",
+      "attributes": {
+        "Processor": "Snapdragon 8+ Gen 1",
+        "RAM": "12 GB",
+        "Storage": "256 GB",
+        "Display Size": "6.7-inch LTPO OLED 120Hz",
+        "Battery Capacity": "4700 mAh",
+        "Camera": "50MP Sony IMX890 + 50MP Ultra Wide"
+      },
+      "metadata": {
+        "feature": "Glyph Interface LEDs",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Sony WH-1000XM5 Wireless",
+      "brand": "Sony",
+      "category": "Headphones",
+      "price": 29990.00,
+      "stockQuantity": 28,
+      "releaseDate": "2024-01-25",
+      "imageFile": "sony-wh1000xm5.jpg",
+      "description": "Industry-leading active noise canceling headphones powered by dual processors and eight microphones, with LDAC Hi-Res audio and multipoint Bluetooth.",
+      "attributes": {
+        "Driver Size": "30 mm Carbon Fiber Composite",
+        "Connectivity": "Bluetooth 5.2 (Multipoint) + 3.5mm",
+        "Noise Cancellation": "Auto NC Optimizer (8 Mics)",
+        "Battery Life": "30 Hours (ANC On) / 40 Hours (ANC Off)"
+      },
+      "metadata": {
+        "codec": "LDAC, AAC, SBC",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Bose QuietComfort Ultra",
+      "brand": "Bose",
+      "category": "Headphones",
+      "price": 34900.00,
+      "stockQuantity": 22,
+      "releaseDate": "2024-03-01",
+      "imageFile": "bose-qc-ultra.jpg",
+      "description": "Flagship Bose spatial audio headphones combining CustomTune sound calibration, plush protein-leather earcups, and world-class quiet mode.",
+      "attributes": {
+        "Driver Size": "35 mm Custom Dynamic",
+        "Connectivity": "Bluetooth 5.3 (Snapdragon Sound) + 2.5mm",
+        "Noise Cancellation": "Quiet / Aware / Immersion ANC",
+        "Battery Life": "24 Hours (18 hrs with Immersive Audio)"
+      },
+      "metadata": {
+        "color": "Black",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Apple AirPods Max",
+      "brand": "Apple",
+      "category": "Headphones",
+      "price": 59900.00,
+      "stockQuantity": 14,
+      "releaseDate": "2024-02-10",
+      "imageFile": "airpods-max.jpg",
+      "description": "Anodized aluminum over-ear headphones with Apple H1 chips in each earcup, knit-mesh canopy, Digital Crown control, and Personalized Spatial Audio.",
+      "attributes": {
+        "Driver Size": "40 mm Apple Custom Dynamic",
+        "Connectivity": "Bluetooth 5.0 (Apple Ecosystem H1)",
+        "Noise Cancellation": "Pro-Level Active Noise Cancellation",
+        "Battery Life": "20 Hours (ANC + Spatial Audio)"
+      },
+      "metadata": {
+        "case": "Smart Case Included",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Sennheiser Momentum 4 Wireless",
+      "brand": "Sennheiser",
+      "category": "Headphones",
+      "price": 27990.00,
+      "stockQuantity": 20,
+      "releaseDate": "2024-01-29",
+      "imageFile": "sennheiser-momentum-4.jpg",
+      "description": "Audiophile-grade wireless headphones delivering 42mm transducer clarity, aptX Adaptive support, and an unmatched 60-hour battery life.",
+      "attributes": {
+        "Driver Size": "42 mm Dynamic Transducer",
+        "Connectivity": "Bluetooth 5.2 (aptX Adaptive) + USB-C Audio",
+        "Noise Cancellation": "Adaptive Hybrid ANC",
+        "Battery Life": "60 Hours"
+      },
+      "metadata": {
+        "codec": "aptX Adaptive, AAC, SBC",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "JBL Tune 770NC",
+      "brand": "JBL",
+      "category": "Headphones",
+      "price": 5999.00,
+      "stockQuantity": 45,
+      "releaseDate": "2024-04-12",
+      "imageFile": "jbl-tune-770nc.jpg",
+      "description": "Lightweight foldable everyday wireless headphones featuring JBL Pure Bass Sound, Adaptive Noise Cancelling, and fast 5-minute speed charge.",
+      "attributes": {
+        "Driver Size": "40 mm Dynamic",
+        "Connectivity": "Bluetooth 5.3 (Multipoint) + AUX",
+        "Noise Cancellation": "Adaptive Noise Cancelling + Ambient Aware",
+        "Battery Life": "44 Hours (ANC On) / 70 Hours (ANC Off)"
+      },
+      "metadata": {
+        "weight": "232 g",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Classic Oxford Button-Down Shirt",
+      "brand": "Ralph Lauren",
+      "category": "Clothing",
+      "price": 4499.00,
+      "stockQuantity": 40,
+      "releaseDate": "2024-02-20",
+      "imageFile": "oxford-shirt.jpg",
+      "description": "Breathable 100% combed cotton Oxford shirt garment-washed for a soft broken-in feel, finished with button-down collar and box-pleated back yoke.",
+      "attributes": {
+        "Size": "M, L, XL",
+        "Colour": "Sky Blue",
+        "Material": "100% Combed Oxford Cotton",
+        "Fit": "Tailored Regular Fit"
+      },
+      "metadata": {
+        "care": "Machine Wash Cold",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Selvedge Slim-Fit Denim Jeans",
+      "brand": "Levi's",
+      "category": "Clothing",
+      "price": 3999.00,
+      "stockQuantity": 50,
+      "releaseDate": "2024-03-04",
+      "imageFile": "denim-jeans.jpg",
+      "description": "13.5 oz indigo selvedge denim crafted with subtle 2% stretch for all-day comfort, copper rivets, and classic five-pocket styling.",
+      "attributes": {
+        "Size": "30, 32, 34, 36",
+        "Colour": "Deep Indigo",
+        "Material": "98% Cotton, 2% Elastane Selvedge Denim",
+        "Fit": "Slim Tapered Fit"
+      },
+      "metadata": {
+        "rise": "Mid Rise",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Heavyweight Fleece Zip Hoodie",
+      "brand": "Nike",
+      "category": "Clothing",
+      "price": 4995.00,
+      "stockQuantity": 36,
+      "releaseDate": "2024-01-12",
+      "imageFile": "fleece-hoodie.jpg",
+      "description": "400 GSM brushed French terry full-zip hoodie with double-lined hood, ribbed cuffs, and structured drop-shoulder silhouette.",
+      "attributes": {
+        "Size": "S, M, L, XL",
+        "Colour": "Heather Charcoal",
+        "Material": "80% Organic Cotton, 20% Recycled Polyester",
+        "Fit": "Relaxed Athletic Fit"
+      },
+      "metadata": {
+        "weight": "400 GSM Fleece",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Tailored Wool-Blend Blazer",
+      "brand": "Zara",
+      "category": "Clothing",
+      "price": 7990.00,
+      "stockQuantity": 18,
+      "releaseDate": "2024-03-18",
+      "imageFile": "wool-blazer.jpg",
+      "description": "Structured two-button notch-lapel blazer tailored from a breathable Italian wool blend with satin half-lining and dual rear vents.",
+      "attributes": {
+        "Size": "38, 40, 42, 44",
+        "Colour": "Midnight Navy",
+        "Material": "65% Virgin Wool, 35% Viscose Blend",
+        "Fit": "Modern Slim Fit"
+      },
+      "metadata": {
+        "care": "Dry Clean Only",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Merino Crewneck Knit Sweater",
+      "brand": "Uniqlo",
+      "category": "Clothing",
+      "price": 2990.00,
+      "stockQuantity": 42,
+      "releaseDate": "2024-02-25",
+      "imageFile": "merino-sweater.jpg",
+      "description": "Fine-gauge 19.5-micron extra-fine Merino wool crewneck sweater offering natural temperature regulation and anti-pilling finish.",
+      "attributes": {
+        "Size": "S, M, L, XL",
+        "Colour": "Oatmeal Beige",
+        "Material": "100% Extra-Fine Merino Wool",
+        "Fit": "Classic Regular Fit"
+      },
+      "metadata": {
+        "care": "Hand Wash / Delicate Cycle",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Sony Alpha a7 IV Mirrorless Camera",
+      "brand": "Sony",
+      "category": "Electronics",
+      "price": 214990.00,
+      "stockQuantity": 8,
+      "releaseDate": "2024-01-08",
+      "imageFile": "sony-a7-iv.jpg",
+      "description": "Full-frame 33MP Exmor R CMOS hybrid camera capable of 4K 60p 10-bit video, 759-point Real-Time Eye AF, and 5-axis in-body image stabilization.",
+      "attributes": {
+        "Model": "ILCE-7M4 (Body Only)",
+        "Connectivity": "Wi-Fi 5GHz, Bluetooth, USB-C 10Gbps, Full HDMI",
+        "Warranty": "2 Years Sony India Warranty",
+        "Color": "Matte Black"
+      },
+      "metadata": {
+        "sensor": "33MP Full-Frame Exmor R",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Apple Watch Series 9 GPS",
+      "brand": "Apple",
+      "category": "Electronics",
+      "price": 41900.00,
+      "stockQuantity": 24,
+      "releaseDate": "2024-02-15",
+      "imageFile": "apple-watch-s9.jpg",
+      "description": "Smartwatch powered by the S9 SiP with Double Tap gesture, 2000-nit Always-On Retina display, ECG & blood oxygen sensors, and crash detection.",
+      "attributes": {
+        "Model": "Series 9 45mm Aluminum GPS",
+        "Connectivity": "Bluetooth 5.3, Wi-Fi, Precision Finding UWB",
+        "Warranty": "1 Year Apple Limited Warranty",
+        "Color": "Midnight Aluminum"
+      },
+      "metadata": {
+        "waterResistance": "50m Swimproof",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "Keychron Q1 Pro Mechanical Keyboard",
+      "brand": "Keychron",
+      "category": "Electronics",
+      "price": 18499.00,
+      "stockQuantity": 22,
+      "releaseDate": "2024-03-11",
+      "imageFile": "keychron-q1-pro.jpg",
+      "description": "Full CNC-machined 6063 aluminum 75% wireless mechanical keyboard with QMK/VIA programmability, double-gasket mount, and hot-swappable K Pro switches.",
+      "attributes": {
+        "Model": "Q1 Pro QMK/VIA (75% Layout)",
+        "Connectivity": "Bluetooth 5.1 (3 Devices) + USB-C Wired",
+        "Warranty": "1 Year Manufacturer Warranty",
+        "Color": "Carbon Black"
+      },
+      "metadata": {
+        "switches": "Keychron K Pro Red (Hot-Swappable)",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "LG UltraGear 27-inch QHD Gaming Monitor",
+      "brand": "LG",
+      "category": "Electronics",
+      "price": 28990.00,
+      "stockQuantity": 16,
+      "releaseDate": "2024-04-02",
+      "imageFile": "lg-ultragear-monitor.jpg",
+      "description": "27-inch Nano IPS QHD (2560x1440) display with blazing 180Hz refresh rate, 1ms GtG response time, HDR400, and NVIDIA G-Sync compatibility.",
+      "attributes": {
+        "Model": "27GR75Q-B (27-inch QHD 180Hz)",
+        "Connectivity": "2x HDMI 2.0, 1x DisplayPort 1.4, Headphone Out",
+        "Warranty": "3 Years LG Onsite Warranty",
+        "Color": "Matte Black / Red Accent"
+      },
+      "metadata": {
+        "panel": "Nano IPS 99% sRGB",
+        "origin": "Seed Catalog"
+      }
+    },
+    {
+      "name": "DJI Mini 4 Pro Drone",
+      "brand": "DJI",
+      "category": "Electronics",
+      "price": 89990.00,
+      "stockQuantity": 9,
+      "releaseDate": "2024-03-28",
+      "imageFile": "dji-mini-4-pro.jpg",
+      "description": "Under-249g foldable camera drone with omnidirectional obstacle sensing, 4K/60fps HDR true vertical shooting, and 20 km O4 HD video transmission.",
+      "attributes": {
+        "Model": "Mini 4 Pro (with DJI RC 2)",
+        "Connectivity": "DJI O4 20km Transmission, Wi-Fi QuickTransfer, USB-C",
+        "Warranty": "1 Year DJI Official Warranty",
+        "Color": "Light Grey"
+      },
+      "metadata": {
+        "flightTime": "34 Minutes",
+        "origin": "Seed Catalog"
+      }
+    }
+  ]
+}

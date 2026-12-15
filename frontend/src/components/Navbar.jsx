@@ -74,6 +74,10 @@ const Navbar = ({ onSelectCategory }) => {
 
   useEffect(() => {
     document.body.className = theme;
+    document.documentElement.setAttribute(
+      "data-bs-theme",
+      theme === "dark-theme" ? "dark" : "light"
+    );
   }, [theme]);
 
   const [categories, setCategories] = useState([]);
@@ -158,7 +162,7 @@ const Navbar = ({ onSelectCategory }) => {
                 )}
               </button>
               <div className="d-flex align-items-center cart">
-                <Link to="/cart" className="nav-link text-dark">
+                <Link to="/cart" className="nav-link">
                   <i
                     className="bi bi-cart me-2"
                     style={{ display: "flex", alignItems: "center" }}

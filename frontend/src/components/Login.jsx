@@ -73,7 +73,7 @@ const Login = () => {
                 background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
             }}
         >
-            <div className="card shadow-lg" style={{ width: "420px", border: "none", borderRadius: "12px" }}>
+            <div className="card shadow-lg" style={{ width: "420px", border: "none", borderRadius: "12px", backgroundColor: "#ffffff", color: "#333333" }} data-bs-theme="light">
                 <div className="card-body p-4">
                     {/* Login Mode Tabs */}
                     {!isRegister && (
