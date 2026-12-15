@@ -8,8 +8,8 @@
       "invalidRows": 2,
       "duplicateRows": 22,
       "profilesGenerated": 100,
-      "elapsedMs": 25.82,
-      "throughputEventsPerSec": 38723.82
+      "elapsedMs": 22.15,
+      "throughputEventsPerSec": 45143.87
     },
     "pyspark": {
       "status": "skipped",
@@ -25,8 +25,8 @@
       "invalidRows": 2,
       "duplicateRows": 327,
       "profilesGenerated": 500,
-      "elapsedMs": 110.18,
-      "throughputEventsPerSec": 90759.59
+      "elapsedMs": 88.62,
+      "throughputEventsPerSec": 112837.65
     },
     "pyspark": {
       "status": "skipped",
@@ -42,8 +42,8 @@
       "invalidRows": 2,
       "duplicateRows": 1455,
       "profilesGenerated": 2500,
-      "elapsedMs": 364.15,
-      "throughputEventsPerSec": 137305.19
+      "elapsedMs": 261.39,
+      "throughputEventsPerSec": 191286.59
     },
     "pyspark": {
       "status": "skipped",

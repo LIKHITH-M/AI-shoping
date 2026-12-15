@@ -1,4 +1,4 @@
-# 🛒 Intelligent AI E-Commerce Platform (Polyglot Persistence + Spring AI + Kafka + Spark)
+# 🛒 Intelligent AI E-Commerce Platform
 
 ![Build Status](https://github.com/LIKHITH-M/AI-shoping/actions/workflows/ci.yml/badge.svg)
 ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=openjdk&logoColor=white)
@@ -6,223 +6,122 @@
 ![Spring AI](https://img.shields.io/badge/Spring_AI-1.1.0-6DB33F?style=flat-square)
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)
 
-An upgraded full-stack e-commerce platform supporting **Traditional Shopping** and **AI Shopping** (text + voice), **Polyglot Persistence** (PostgreSQL + `pgvector`, MongoDB Community, Redis, SeaweedFS), **Cloud Free-Tier AI APIs** (Groq `openai/gpt-oss-20b` / `openai/gpt-oss-120b` / `qwen/qwen3.8-27b`, Groq `whisper-large-v3-turbo`, Google Gemini `gemini-embedding-001`), **Kafka Event-Driven Synchronization**, and **PySpark Personalization Analytics**.
+A full-stack e-commerce web application combining **Traditional Shopping** and **AI-Powered Shopping (Text + Voice)** with **Polyglot Persistence**, **Event-Driven Order Processing**, and **Real-Time Observability**.
 
 ---
 
-## ✨ Key Capabilities
-- **Dual Shopping Modes (Shared Cart & JWT Session):** Seamless switcher between Traditional Shop (`/`) and AI Shop (`/ai-shop`) with voice input (`MediaRecorder` → Groq Whisper STT), verified product cards, side-by-side comparison, explicit cart confirmation, and deterministic budget bundle optimization.
-- **Polyglot Persistence:**
-  - **PostgreSQL + `pgvector`:** Authoritative users, orders, carts, pricing, stock + TTL `stock_reservations`, transactional outbox, FTS `tsvector` projections, `768`-dim `product_embeddings` (HNSW cosine index), and customer preference profiles.
-  - **MongoDB Community:** Authoritative product descriptions, schema-validated dynamic category attributes (`Laptop`, `Clothing`, `Headphones`, etc.), SeaweedFS media references, `mongo_outbox_events`, and isolated `ai_conversations`.
-  - **SeaweedFS (S3 API):** Validated product image storage (MIME & payload safety checks, orphan cleanup) preserving `/api/product/{id}/image`.
-  - **Redis:** Cache-aside product, query embedding, preference profile, and trending caches with graceful DB fallback.
-- **Reliability & Security:** Atomic conditional stock reservation/decrement preventing concurrent overselling, non-prod `PAY_MANUAL_*` isolation (`403` in `prod`), server-side Razorpay verification, prompt-injection delimiters, tool identity binding via `SecurityContextHolder`, per-user AI/Voice rate limiting, and PII stripping.
-- **Documentation:** See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md), [RUN_STEPS.md](RUN_STEPS.md), [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md), [REDIS_INTEGRATION_GUIDE.md](REDIS_INTEGRATION_GUIDE.md), [EMAIL_SETUP.md](EMAIL_SETUP.md), [docs/ADR.md](docs/ADR.md), [docs/API_REFERENCE.md](docs/API_REFERENCE.md), and [docs/RUNBOOK_MIGRATION_ROLLBACK.md](docs/RUNBOOK_MIGRATION_ROLLBACK.md).
+## 🎯 Project Objective
+
+The objective of this project is to build a production-grade e-commerce platform that solves three real-world engineering challenges:
+
+1. **Make shopping conversational and accurate without LLM hallucinations:** Customers can search, compare products, optimize multi-item budgets, and shop by voice using **Groq LLM + Whisper STT** and **Google Gemini embeddings**, while every price, stock count, and recommendation is strictly grounded against live database records.
+2. **Use the right database for each workload (Polyglot Persistence):** Store transactions and vector embeddings in **PostgreSQL + `pgvector`**, dynamic product specifications and chat histories in **MongoDB**, product images in **SeaweedFS (S3)**, and hot catalog reads in **Redis**.
+3. **Guarantee reliability under concurrency and failures:** Prevent overselling with atomic stock reservations and optimistic locking, keep services decoupled with the **Transactional Outbox + Apache Kafka**, and degrade gracefully to deterministic hybrid search or DB fallback whenever external AI/cache services are unavailable.
 
 ---
 
-## 🚀 Resource-Aware Local Setup (16 GB RAM)
+## ✨ Key Features
 
-Start only the Docker Compose profiles you need (zero local AI model containers):
-
-```powershell
-# 1. Copy environment template and set your keys (GROQ_API_KEY, GEMINI_API_KEY, JWT_SECRET, etc.)
-copy .env.example .env
-
-# 2. Core transactional DB (PostgreSQL + pgvector) and Redis
-docker compose --profile core up -d
-
-# 3. Add MongoDB Community and SeaweedFS object storage
-docker compose --profile core --profile polyglot up -d
-
-# 4. Optional: Apache Kafka (KRaft) and Prometheus/Grafana monitoring
-docker compose --profile kafka --profile monitoring up -d
-
-# 5. Start Spring Boot backend & React frontend
-cd backend; .\mvnw.cmd spring-boot:run
-cd frontend; npm install; npm run dev
-```
+- **Dual Shopping Modes (Shared Cart & JWT Auth):** Switch seamlessly between **Traditional Shop** (`/`) and **AI Shop** (`/ai-shop`) with light/dark mode support.
+- **AI & Voice Shopping:** Natural-language product discovery, browser `MediaRecorder` voice queries (Groq Whisper STT), side-by-side product comparisons, deterministic budget bundle optimization, explicit cart confirmation prompts, and automatic cross-model / tool-free RAG failover.
+- **Built-In Catalog Seeder:** Automatically seeds 5 categories (`Laptops`, `Mobile`, `Headphones`, `Clothing`, `Electronics`) and 25 products with bundled images and specifications on first startup.
+- **Admin Dashboard:** Manage categories, products (with dynamic MongoDB category specs), users, orders, and polyglot catalog migration/reconciliation.
+- **Safe Checkout & Notifications:** Server-side price calculation, Razorpay payment signature & webhook verification, dev-only manual checkout isolation, and asynchronous order confirmation emails via **Kafka + Resend**.
 
 ---
 
-## 📊 Verified Evaluation & Benchmark Results
-- **Backend Automated Test Suite:** **54 tests** across 15 test suites (`.\mvnw.cmd test`) covering concurrency/overselling, stock reservation expiry, manual checkout isolation, SeaweedFS validation & migration, hybrid search, budget optimization, AI cross-user isolation, out-of-order Kafka sync, personalization privacy opt-out, and retrieval quality (`Precision=1.00`, `NDCG@3=1.000`, `BudgetViolationRate=0.00`, `UnsupportedClaimRate=0.00`).
-- **Frontend E2E Suite:** **4 tests** passing in Playwright (`frontend/e2e/checkout.spec.js`).
-- **Baseline Data Pipeline Benchmark (`analytics/benchmark_pipeline.py`):**
-  - 1,000 events: `25.82 ms` (`38,723.82 events/sec`)
-  - 10,000 events: `110.18 ms` (`90,759.59 events/sec`)
-  - 50,000 events: `364.15 ms` (`137,305.19 events/sec`)
-  - PySpark (`analytics/spark_pipeline.py`) is isolated under the on-demand `analytics` Docker profile for distributed historical replays, Structured Streaming windowing, and FP-Growth mining.
+## 🧰 Tools & Tech Stack
+
+| Layer | Technologies & Tools |
+| :--- | :--- |
+| **Frontend** | **React 18**, **Vite 5**, **React Router DOM 6**, **Axios**, **Bootstrap 5.3** (Light/Dark theme), **Bootstrap Icons**, Browser **`MediaRecorder` API** |
+| **Backend & Security** | **Java 21**, **Spring Boot 3.4.5**, **Spring AI 1.1.0**, **Spring Security**, **JJWT (`0.12.6`)**, **BCrypt**, **Spring Data JPA / MongoDB / Redis**, **Spring Kafka** |
+| **Databases & Storage** | **PostgreSQL 16 + `pgvector`** (ACID orders/stock, HNSW vector search, GIN full-text search), **MongoDB 7.0** (catalog specs & AI conversations), **Redis 7** (cache-aside), **SeaweedFS** (S3-compatible media via **AWS S3 SDK v2**), **H2** (in-memory tests) |
+| **AI & Voice** | **Groq Cloud** (`openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `whisper-large-v3-turbo`), **Google Gemini** (`gemini-embedding-001`, 768-dim), optional **OpenRouter** (`:free` fallback) |
+| **Payments & Email** | **Razorpay Java SDK (`1.4.8`)** (checkout & webhook verification), **Resend HTTP Email API** (order confirmation emails) |
+| **Streaming & Analytics** | **Apache Kafka 3.8.0 (KRaft)** (Transactional Outbox, idempotent consumers, `.DLT` recovery), **Python 3**, **Apache Spark / PySpark 3.5.3** (`analytics/`) |
+| **Testing & Load** | **JUnit 5**, **Mockito**, **Playwright** (Chromium E2E), **k6** (`k6-script.js`), **GitHub Actions CI** |
+| **Monitoring & Infra** | **Docker & Docker Compose** (profiled services), **Spring Boot Actuator**, **Micrometer Prometheus**, **Grafana** (pre-provisioned observability dashboard) |
 
 ---
 
-## 🌐 Cloud Deployment Target Architecture
-
-Full free-tier cloud deployment steps (including Render JVM tuning, Neon `pgvector`, MongoDB Atlas `M0`, Cloudflare R2 / Supabase S3, and Vercel) are documented in [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
-
-| Component | Local Dev (Docker Profile / Tool) | Cloud Free-Tier Option |
-|:---|:---|:---|
-| **Frontend Web App** | React 18 + Vite 5 (`http://localhost:5173`) | **Vercel** ([frontend/vercel.json](frontend/vercel.json)) |
-| **Backend REST + AI API** | Java 21 + Spring Boot `3.4.5` + Spring AI `1.1.0` (`:8081`) | **Render** Docker Web Service ([backend/Dockerfile](backend/Dockerfile)) |
-| **Transactional & Vector DB** | `ecom-postgres` (`pgvector/pgvector:pg16`, port `5433`) | **Neon PostgreSQL** (`pgvector` native) |
-| **Document Catalog & Chat Store** | `ecom-mongodb` (`mongo:7.0`, port `27018`) | **MongoDB Atlas** `M0` Free Cluster |
-| **Object Storage (Images)** | `ecom-seaweedfs` (S3 API, port `8333`) | **Cloudflare R2** / **Supabase Storage S3** |
-| **Cache-Aside Store** | `ecom-redis` (`redis:7-alpine`, port `6380`) | **Upstash Redis** or `CACHE_TYPE=simple` fallback |
-| **LLM & Speech-to-Text** | **Groq Cloud** (`openai/gpt-oss-20b`, `whisper-large-v3-turbo`) | **Groq Cloud** (+ optional `:free` OpenRouter fallback) |
-| **Vector Embeddings** | **Google Gemini** (`gemini-embedding-001`, 768 dims) | **Google Gemini API** |
-| **Event Streaming & Analytics** | `ecom-kafka` (`:9092`), `ecom-spark` (on-demand), Prometheus/Grafana | **Aiven Kafka** (`SASL_SSL`) / **Grafana Cloud** |
-
----
-
-## 🏗️ Architecture Overview
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                                   CLIENT (Browser)                                      │
-│                          React 18 + Vite 5 + Bootstrap 5                                │
-│                                                                                         │
-│   Traditional Shop (/) │ Product (/product/:id) │ Cart (/cart) │ AI Shop (/ai-shop)    │
-│   Admin Panel (/admin/*) with CategoryAttributesEditor         │ MediaRecorder Voice   │
-└──────────────────────────────────────────┬──────────────────────────────────────────────┘
-                                           │ HTTPS REST + JWT (Axios Interceptor)
-┌──────────────────────────────────────────▼──────────────────────────────────────────────┐
-│                     SPRING BOOT 3.4.5 + SPRING AI 1.1.0 (Java 21)                       │
-│                                                                                         │
-│  SecurityConfig + JwtFilter + CorrelationIdFilter + AiRateLimiterService               │
-│  Controllers: Auth, Product, Search, AiShopping, BehaviorEvent, Cart, Payment,         │
-│               Webhook, Order, AdminCatalog, AdminCategory, AdminUser                    │
-│  Services:                                                                              │
-│   ├─ AiShoppingService + AiShoppingTools (9 verified @Tool methods)                    │
-│   ├─ VoiceTranscriptionService ───────────────────────────▶ Groq Whisper STT API       │
-│   ├─ AiShoppingService (ChatClient + Prompt Injection Guard) ▶ Groq Chat / OpenRouter  │
-│   ├─ EmbeddingService (768-dim, SHA-256 content hash) ────▶ Google Gemini Embedding    │
-│   ├─ HybridSearchService (FTS + pgvector HNSW + RRF + BudgetOptimizationService)       │
-│   ├─ CatalogDocumentService + CatalogMigrationService + SeaweedFsStorageService        │
-│   └─ OrderService + StockReservationService + OutboxPublisher + MongoOutboxPublisher   │
-└───────┬──────────────────────────┬─────────────────────┬──────────────────────┬─────────┘
-        │                          │                     │                      │
-┌───────▼───────────┐     ┌────────▼────────┐   ┌────────▼────────┐    ┌────────▼────────┐
-│ PostgreSQL +      │     │ MongoDB 7.0     │   │ SeaweedFS S3    │    │ Apache Kafka    │
-│ pgvector (HNSW)   │     │ Community       │   │ Object Storage  │    │ (KRaft, Optional│
-│ • users, orders   │     │ • product_      │   │ • Product media │    │  + .DLT topics) │
-│ • product (price, │     │   catalog       │   │   buckets       │    │ • order-events  │
-│   stock, FTS)     │     │   ($jsonSchema  │   └─────────────────┘    │ • catalog-events│
-│ • product_        │     │   + attributes  │                          │ • customer-     │
-│   embeddings      │     │   wildcard idx) │   ┌─────────────────┐    │   behavior-     │
-│ • stock_          │     │ • mongo_outbox_ │   │ Redis 7         │    │   events        │
-│   reservations    │     │   events        │   │ Cache-Aside     │    └────────┬────────┘
-│ • outbox_events   │     │ • ai_           │   │ (Graceful DB    │             │
-│ • processed_events│     │   conversations │   │  fallback)      │    ┌────────▼────────┐
-│ • customer_       │     └─────────────────┘   └─────────────────┘    │ PySpark / Python│
-│   preference_     │                                                  │ Analytics +     │
-│   profiles        │                                                  │ Prometheus/     │
-└───────────────────┘                                                  │ Grafana         │
-                                                                       └─────────────────┘
-```
-
----
-
-## ⚙️ Tech Stack
-
-### Backend
-- **Java 21** & **Spring Boot 3.4.5** (`EcomProjApplication` with Windows `Asia/Calcutta` → `Asia/Kolkata` JDBC normalization)
-- **Spring AI 1.1.0** (`spring-ai-starter-model-openai` for Groq/OpenRouter chat, `spring-ai-starter-model-google-genai-embedding` for Gemini embeddings, `okhttp-bom:4.12.0` aligned cleanly with Razorpay SDK)
-- **Spring Security + JJWT (`0.12.6`) + BCrypt (`12`)**
-- **PostgreSQL 16 + `pgvector` (`HNSW` + GIN Full-Text Search `tsvector`)**
-- **Spring Data MongoDB (`product_catalog`, `mongo_outbox_events`, `ai_conversations`)**
-- **AWS S3 SDK v2 (`2.29.52`)** for SeaweedFS / Cloudflare R2 / Supabase S3 media
-- **Spring Data Redis** (cache-aside product lists, details, query embeddings, preference profiles, and trending products)
-- **Spring Kafka** (Transactional Outbox + idempotent `processed_events` + `.DLT` dead-letter recovery)
-- **Spring Boot Actuator + Micrometer Prometheus** (`/actuator/health`, `/actuator/prometheus`)
-- **Razorpay Java SDK (`1.4.8`)** & **Resend HTTP Email API**
-
-### Frontend
-- **React 18** + **Vite 5** + **React Router DOM 6** + **Axios** (JWT interceptor) + **Bootstrap 5**
-- Browser **`MediaRecorder` API** (`AiShop.jsx`) for voice recording sent to Groq Whisper STT
-- **Playwright** E2E test suite (`frontend/e2e/checkout.spec.js`)
-
-### Analytics & Benchmarks (`analytics/`)
-- Single-process Python baseline (`analytics/baseline_pipeline.py`) & benchmarking harness (`analytics/benchmark_pipeline.py`)
-- Distributed Apache Spark + PySpark batch & Structured Streaming pipeline (`analytics/spark_pipeline.py`)
-
----
-
-## 📁 Project Structure
+## 🏗️ Simple Architecture Overview
 
 ```text
-AI Shoping/
-├── backend/                                        # Spring Boot 3.4.5 + Spring AI 1.1.0 API
-│   ├── src/main/java/com/likhith/ecomproj/
-│   │   ├── config/                                 # AiProperties, SpringAiConfig, MongoCatalogConfig,
-│   │   │                                           # PostgresPolyglotInitializer, RedisConfig,
-│   │   │                                           # KafkaConfig, SecurityConfig, ObservabilityMetricsBinder
-│   │   ├── controller/                             # Auth, Product, Search, AiShopping, BehaviorEvent,
-│   │   │                                           # Cart, Payment, Webhook, Order, Admin* controllers
-│   │   ├── dto/                                    # AiChatRequest, AiShoppingResponse, HybridSearch*, etc.
-│   │   ├── model/ & model/mongo/                   # JPA entities + MongoDB documents
-│   │   ├── repo/ & repo/mongo/                     # PostgreSQL JPA & MongoDB repositories
-│   │   └── service/                                # AI, Voice, Embeddings, HybridSearch, Polyglot sync,
-│   │                                               # Reservations, Outbox, Order, RazorPay, Resend
-│   ├── src/main/resources/
-│   │   ├── application.properties                  # Core config (imports optional root .env)
-│   │   ├── application-dev.properties              # Dev profile defaults (5433/6380/27018/8333)
-│   │   ├── application-prod.properties             # Strict prod security (manual checkout off)
-│   │   └── db/postgres/schema.sql                  # pgvector extension, FTS, HNSW, preference tables
-│   ├── src/test/java/                              # 54 JUnit 5 + Mockito tests across 15 suites
-│   ├── Dockerfile & aiven-ca.pem
-│   └── pom.xml
-├── frontend/                                       # React 18 + Vite 5 SPA
-│   ├── src/components/                             # Home, Product, Cart, AiShop, CategoryAttributesEditor,
-│   │                                               # AddProduct, UpdateProduct, admin/*
-│   ├── e2e/checkout.spec.js                        # Playwright E2E suite (4 specs)
-│   └── vercel.json
-├── analytics/                                      # Synthetic dataset, baseline Python & PySpark pipelines
-├── infra/                                          # pgvector init SQL, SeaweedFS s3.json, Grafana provisioning
-├── docs/                                           # ADR.md, API_REFERENCE.md, RUNBOOK_MIGRATION_ROLLBACK.md
-├── scripts/migrate_catalog_polyglot.py             # Legacy SQL catalog & image migration CLI
-├── docker-compose.yml                              # Profiled dev stack (core, polyglot, kafka, analytics, monitoring)
-├── docker-compose.monitoring.yml                   # Standalone monitoring stack
-├── .env.example                                    # Safe environment variable template
-├── DEPLOYMENT_GUIDE.md                             # Cloud deployment guide (Vercel/Render/Neon/Atlas/R2)
-├── RUN_STEPS.md                                    # Step-by-step local run & verification guide
-├── EMAIL_SETUP.md                                  # Resend & diagnostic SMTP configuration
-├── PROJECT_DOCUMENTATION.md                        # Deep architectural & API reference manual
-└── REDIS_INTEGRATION_GUIDE.md                      # Complete Redis polyglot caching guide
+  Browser (React 18 + Vite + Bootstrap 5.3 + MediaRecorder)
+         │
+         ▼  REST + JWT
+  Spring Boot 3.4.5 + Spring AI 1.1.0 (Java 21)
+    ├── AI & Search ──▶ Groq Chat / Whisper STT + Google Gemini Embeddings
+    ├── Core & Vector ─▶ PostgreSQL 16 + pgvector (Orders, Stock, FTS, Embeddings)
+    ├── Catalog & Chat ─▶ MongoDB 7.0 (Dynamic Specs, AI Sessions)
+    ├── Media & Cache ──▶ SeaweedFS S3 (Images) + Redis 7 (Cache-Aside)
+    ├── Async Events ───▶ Outbox ──▶ Apache Kafka ──▶ Inventory / Catalog / Resend Email
+    └── Monitoring ─────▶ /actuator/prometheus ──▶ Prometheus ──▶ Grafana Dashboard
 ```
 
 ---
 
-## 🔌 API & Frontend Quick Reference
+## 🚀 Quick Start (Local Development)
 
-* Full REST endpoint reference (Auth, Privacy, Polyglot Catalog, Hybrid Search, AI Chat/Voice/Bundle, Behavior Events, Cart, Checkout, Admin Migration/Reindex): see [docs/API_REFERENCE.md](docs/API_REFERENCE.md).
-* Frontend routes: `/login` (public), `/` (`Home`), `/product/:id` (`Product`), `/cart` (`Cart`), `/ai-shop` (`AiShop`), `/admin/*` (`AdminDashboard` + `categories`/`products`/`users`/`orders`), `/add_product`, `/product/update/:id`.
-
----
-
-## 🛠️ Quick Setup Commands
-
+### 1. Configure Environment
 ```powershell
-# 1. Configure secrets/env (uses ports 5433, 6380, 27018, 8333)
 copy .env.example .env
+# Add your keys in .env (JWT_SECRET, GROQ_API_KEY, GEMINI_API_KEY, RESEND_API_KEY, etc.)
+```
 
-# 2. Start PostgreSQL+pgvector, Redis, MongoDB, SeaweedFS
+### 2. Start Infrastructure (Docker Compose Profiles)
+```powershell
+# Core DB + Cache (PostgreSQL + pgvector, Redis) and Polyglot Stores (MongoDB, SeaweedFS)
 docker compose --profile core --profile polyglot up -d
 
-# 3. Run backend tests (54 tests) & start API (:8081)
-cd backend; .\mvnw.cmd test; .\mvnw.cmd spring-boot:run
+# Optional: Kafka event streaming and Prometheus + Grafana monitoring
+docker compose --profile kafka --profile monitoring up -d
+```
 
-# 4. Start frontend (:5173)
-cd frontend; npm install; npm run dev
+### 3. Run Backend & Frontend
+```powershell
+# Terminal 1 — Backend (http://localhost:8081)
+cd backend
+.\mvnw.cmd spring-boot:run
 
-# 5. Promote a registered user to ADMIN in Docker PostgreSQL
+# Terminal 2 — Frontend (http://localhost:5173)
+cd frontend
+npm install
+npm run dev
+```
+
+*Optional — Promote a registered user to `ADMIN`:*
+```powershell
 docker exec -it ecom-postgres psql -U ecom_user -d ecom_proj -c "UPDATE users SET role = 'ADMIN' WHERE username = 'YOUR_USERNAME';"
 ```
 
-For full walkthroughs (Kafka mode, catalog migration, PySpark analytics, Playwright, k6), see [RUN_STEPS.md](RUN_STEPS.md) and [docs/RUNBOOK_MIGRATION_ROLLBACK.md](docs/RUNBOOK_MIGRATION_ROLLBACK.md).
+### 4. Monitoring URLs (when `--profile monitoring` is running)
+- **App Health & Metrics:** `http://localhost:8081/actuator/health` & `http://localhost:8081/actuator/prometheus`
+- **Prometheus:** `http://localhost:9090`
+- **Grafana:** `http://localhost:3000` (default: `admin` / `admin`)
 
 ---
 
-## 📄 License
+## 🧪 Tests & Benchmarks
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+- **Backend Unit & Integration Suite:** `cd backend; .\mvnw.cmd test` — **55/55 tests passing** (concurrency, stock reservations, checkout security, SeaweedFS, hybrid search, AI isolation, Kafka idempotency, catalog seeder).
+- **Frontend E2E Suite:** `cd frontend; npx playwright test` — **4/4 Playwright tests passing** ([checkout.spec.js](frontend/e2e/checkout.spec.js)).
+- **Analytics Benchmark (`python analytics/benchmark_pipeline.py`):**
+  - `1,000` events: `22.15 ms` (`45,143.87 events/sec`)
+  - `10,000` events: `88.62 ms` (`112,837.65 events/sec`)
+  - `50,000` events: `261.39 ms` (`191,286.59 events/sec`)
+
+---
+
+## ☁️ Cloud Deployment Targets
+
+| Component | Local (Docker / Dev) | Cloud Free-Tier Target |
+| :--- | :--- | :--- |
+| **Frontend** | Vite Dev Server (`:5173`) | **Vercel** (`frontend/vercel.json`) |
+| **Backend** | Spring Boot (`:8081`) | **Render** (`backend/Dockerfile`) |
+| **PostgreSQL + Vector** | `ecom-postgres` (`:5433`) | **Neon PostgreSQL** (`pgvector`) |
+| **MongoDB** | `ecom-mongodb` (`:27018`) | **MongoDB Atlas** (`M0`) |
+| **Object Storage** | `ecom-seaweedfs` (`:8333`) | **Cloudflare R2** / **Supabase S3** |
+| **Redis Cache** | `ecom-redis` (`:6380`) | **Upstash Redis** |
+| **Kafka** | `ecom-kafka` (`:9092`) | **Aiven for Apache Kafka** |

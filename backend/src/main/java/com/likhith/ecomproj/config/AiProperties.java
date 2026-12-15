@@ -18,9 +18,9 @@ public class AiProperties {
     private OpenRouter openrouter = new OpenRouter();
     private RateLimit rateLimit = new RateLimit();
 
-    private int maxRetries = 2;
+    private int maxRetries = 1;
     private long initialBackoffMs = 500;
-    private int maxContextTurns = 10;
+    private int maxContextTurns = 4;
     private long maxAudioBytes = 10 * 1024 * 1024; // 10 MB
 
     @Data

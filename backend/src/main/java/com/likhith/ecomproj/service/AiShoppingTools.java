@@ -89,14 +89,14 @@ public class AiShoppingTools {
         return s;
     }
 
-    @Tool(description = "Search available products using hybrid keyword + semantic search with optional category, brand, maxBudget (INR), and requiredSpecsJson filters.")
+    @Tool(description = "Search in-stock products with optional category, brand, maxBudget (INR), and limit.")
     public String searchProducts(
-            @ToolParam(description = "Natural language search query, e.g. 'programming laptop' or 'comfortable coding keyboard'") String query,
-            @ToolParam(description = "Optional category filter, e.g. 'Laptop', 'Headphone', 'Clothing'", required = false) String category,
-            @ToolParam(description = "Optional brand filter", required = false) String brand,
-            @ToolParam(description = "Optional maximum price budget in INR", required = false) BigDecimal maxBudget,
-            @ToolParam(description = "Optional JSON object of mandatory specifications, e.g. {\"RAM\":\"16GB\"}", required = false) String requiredSpecsJson,
-            @ToolParam(description = "Maximum number of results (1-10)", required = false) Integer limit) {
+            @ToolParam(description = "Search keywords, e.g. 'programming laptop'") String query,
+            @ToolParam(description = "Optional category, e.g. 'Laptops', 'Headphones'", required = false) String category,
+            @ToolParam(description = "Optional brand", required = false) String brand,
+            @ToolParam(description = "Optional max price in INR", required = false) BigDecimal maxBudget,
+            @ToolParam(description = "Optional JSON specs filter", required = false) String requiredSpecsJson,
+            @ToolParam(description = "Max results (1-6)", required = false) Integer limit) {
 
         ToolSession session = requireSession();
         HybridSearchRequest req = new HybridSearchRequest();
@@ -315,8 +315,16 @@ public class AiShoppingTools {
         row.put("priceInr", p.getPrice());
         row.put("available", p.isAvailable());
         row.put("stockQuantity", p.getStockQuantity());
-        row.put("description", p.getDescription());
-        row.put("attributes", p.getAttributes() != null ? p.getAttributes() : Map.of());
+        String desc = p.getDescription();
+        if (desc != null && desc.length() > 120) {
+            desc = desc.substring(0, 117) + "...";
+        }
+        row.put("description", desc);
+        Map<String, Object> attrs = new LinkedHashMap<>();
+        if (p.getAttributes() != null) {
+            p.getAttributes().entrySet().stream().limit(5).forEach(e -> attrs.put(e.getKey(), e.getValue()));
+        }
+        row.put("attributes", attrs);
         row.put("matchReason", reason);
         return row;
     }
