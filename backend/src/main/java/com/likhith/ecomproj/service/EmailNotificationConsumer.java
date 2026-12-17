@@ -27,8 +27,12 @@ public class EmailNotificationConsumer {
                 html.append("<p><strong>Order ID:</strong> ").append(event.getOrderId()).append("</p>");
                 html.append("<p><strong>Total Amount:</strong> ₹").append(event.getTotalAmount()).append("</p>");
 
-                resendEmailService.sendEmail(event.getEmail().trim(), subject, html.toString());
-                log.info("Successfully sent order confirmation email for order: {}", event.getOrderId());
+                boolean accepted = resendEmailService.sendEmail(event.getEmail().trim(), subject, html.toString());
+                if (accepted) {
+                    log.info("Order confirmation email accepted for order: {}", event.getOrderId());
+                } else {
+                    log.warn("Order confirmation email rejected or failed for order: {}", event.getOrderId());
+                }
             } else {
                 log.info("No email address provided for order {}, skipping email notification.", event.getOrderId());
             }

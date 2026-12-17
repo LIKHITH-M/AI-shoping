@@ -1,5 +1,7 @@
 package com.likhith.ecomproj.service;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -10,14 +12,18 @@ import java.net.http.HttpResponse;
 
 /**
  * Email service using Resend HTTP API.
- * 
+ *
  * Render free tier blocks all SMTP ports (25, 465, 587).
  * Resend uses HTTPS (port 443) which is not blocked.
  */
 @Service
+@Slf4j
 public class ResendEmailService {
 
-    private static final String RESEND_API_URL = "https://api.resend.com/emails";
+    private static final String DEFAULT_RESEND_API_URL = "https://api.resend.com/emails";
+
+    private final HttpClient httpClient;
+    private final String resendApiUrl;
 
     @Value("${RESEND_API_KEY:}")
     private String apiKey;
@@ -25,29 +31,40 @@ public class ResendEmailService {
     @Value("${RESEND_FROM_EMAIL:onboarding@resend.dev}")
     private String fromEmail;
 
-    @Value("${RESEND_TEST_RECIPIENT:}")
-    private String testRecipient;
+    @Autowired
+    public ResendEmailService() {
+        this(HttpClient.newHttpClient(), DEFAULT_RESEND_API_URL);
+    }
+
+    /** Package-private constructor for deterministic unit testing with a local mock HTTP server. */
+    ResendEmailService(HttpClient httpClient, String resendApiUrl, String apiKey, String fromEmail) {
+        this(httpClient, resendApiUrl);
+        this.apiKey = apiKey;
+        this.fromEmail = fromEmail;
+    }
+
+    private ResendEmailService(HttpClient httpClient, String resendApiUrl) {
+        this.httpClient = httpClient;
+        this.resendApiUrl = resendApiUrl;
+    }
 
     /**
-     * Send an email via Resend HTTP API.
+     * Send an email via Resend HTTP API strictly to the specified recipient.
+     * Never redirects customer emails to a fallback test inbox if delivery is rejected.
+     *
+     * @return true if Resend accepted the send request (HTTP 200/201), false otherwise.
      */
     public boolean sendEmail(String to, String subject, String htmlBody) {
         if (apiKey == null || apiKey.trim().isEmpty()) {
-            System.err.println("⚠️ RESEND_API_KEY is not configured in Render environment variables.");
+            log.warn("RESEND_API_KEY is not configured; cannot send email.");
+            return false;
+        }
+        if (to == null || to.trim().isEmpty()) {
+            log.warn("Cannot send email: recipient address is missing.");
             return false;
         }
 
-        String targetEmail = (to != null && !to.trim().isEmpty()) ? to.trim() : testRecipient;
-        boolean success = executeSend(targetEmail, subject, htmlBody);
-
-        // If sending to the user's email failed due to Resend domain restriction (403),
-        // fallback to sending to the registered account owner email (testRecipient)
-        if (!success && !targetEmail.equalsIgnoreCase(testRecipient)) {
-            System.out.println("🔄 Retrying Resend email with verified owner recipient: " + testRecipient);
-            success = executeSend(testRecipient, "[TEST MODE] " + subject, htmlBody);
-        }
-
-        return success;
+        return executeSend(to.trim(), subject, htmlBody);
     }
 
     private boolean executeSend(String recipient, String subject, String htmlBody) {
@@ -60,25 +77,25 @@ public class ResendEmailService {
                 escapeJson(htmlBody)
             );
 
-            HttpClient client = HttpClient.newHttpClient();
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(RESEND_API_URL))
+                    .uri(URI.create(resendApiUrl))
                     .header("Authorization", "Bearer " + apiKey.trim())
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
                     .build();
 
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() == 200 || response.statusCode() == 201) {
-                System.out.println("✅ Resend email successfully sent to: " + recipient);
+                log.info("Resend API accepted email for recipient: {} (status={})", recipient, response.statusCode());
                 return true;
             } else {
-                System.err.println("❌ Resend API Error (" + response.statusCode() + "): " + response.body());
+                log.warn("Resend API rejected email for recipient: {} (status={}, body={})",
+                        recipient, response.statusCode(), response.body());
                 return false;
             }
         } catch (Exception e) {
-            System.err.println("❌ Resend email exception: " + e.getMessage());
+            log.error("Resend email request failed for recipient {}: {}", recipient, e.getMessage());
             return false;
         }
     }
