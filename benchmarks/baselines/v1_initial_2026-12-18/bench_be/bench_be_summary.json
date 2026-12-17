@@ -1,0 +1,83 @@
+{
+  "bench_b": {
+    "limitation_note": "OrderService has no built-in synchronous email-sending flag; manual/sync baseline for email notification does not exist in business logic.",
+    "sequential_15_orders": {
+      "api_avg_ms": 57.99,
+      "api_p95_ms": 77.93,
+      "e2e_outbox_to_consumer_avg_ms": 5203.12,
+      "e2e_outbox_to_consumer_p95_ms": 11768.01
+    },
+    "concurrent_25_checkouts_3trials": [
+      {
+        "trial": 1,
+        "concurrency": 25,
+        "succeeded": 25,
+        "consumed_by_kafka": 25,
+        "api_avg_ms": 261.16,
+        "api_p95_ms": 381.84,
+        "api_throughput_rps": 56.72,
+        "e2e_drain_ms": 5200.92,
+        "e2e_event_throughput_eps": 4.81
+      },
+      {
+        "trial": 2,
+        "concurrency": 25,
+        "succeeded": 25,
+        "consumed_by_kafka": 25,
+        "api_avg_ms": 181.44,
+        "api_p95_ms": 285.27,
+        "api_throughput_rps": 77.12,
+        "e2e_drain_ms": 5244.8,
+        "e2e_event_throughput_eps": 4.77
+      },
+      {
+        "trial": 3,
+        "concurrency": 25,
+        "succeeded": 25,
+        "consumed_by_kafka": 25,
+        "api_avg_ms": 150.22,
+        "api_p95_ms": 232.49,
+        "api_throughput_rps": 87.94,
+        "e2e_drain_ms": 5055.13,
+        "e2e_event_throughput_eps": 4.95
+      }
+    ],
+    "direct_kafka_200_events": {
+      "events_sent": 200,
+      "events_consumed": 0,
+      "publish_ms": 1651.25,
+      "end_to_end_consume_ms": 31707.04,
+      "consume_throughput_eps": 0.0,
+      "failed_outbox_count": 0,
+      "consumer_group_describe": "GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                     HOST            CLIENT-ID\ninventory-group order-events    0          4026            4226            200             consumer-inventory-group-1-bdb463d1-4f30-4437-95f2-e388a8b8233d /172.20.0.1     consumer-inventory-group-1"
+    }
+  },
+  "bench_e": {
+    "kafka_outage_recovery": {
+      "orders_placed_while_kafka_down": 5,
+      "pending_in_outbox_during_outage": 0,
+      "published_after_recovery": 5,
+      "consumed_after_recovery": 0,
+      "lost_events": 5,
+      "recovery_time_ms": 60495.36
+    },
+    "duplicate_event_delivery": {
+      "deliveries_sent": 3,
+      "initial_stock": 20,
+      "expected_stock_after_once": 17,
+      "actual_stock": 20,
+      "processed_event_rows": 0,
+      "duplicate_side_effects": 3
+    },
+    "out_of_order_delivery": {
+      "newer_event_id": "cat_new_b378b92e",
+      "stale_delete_event_id": "cat_stale_0cb41317",
+      "projection_preserved": true,
+      "cross_db_sync_ms": null
+    },
+    "failed_event_dlt": {
+      "dlt_topic_created": false,
+      "dlt_message_count": 0
+    }
+  }
+}

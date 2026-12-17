@@ -1,0 +1,43 @@
+{
+  "valid_200_event_burst_3runs": [
+    {
+      "run": 1,
+      "events_sent": 200,
+      "events_consumed": 200,
+      "publish_ms": 1688.09,
+      "e2e_ms": 3883.93,
+      "throughput_eps": 51.49
+    },
+    {
+      "run": 2,
+      "events_sent": 200,
+      "events_consumed": 200,
+      "publish_ms": 2938.69,
+      "e2e_ms": 5747.73,
+      "throughput_eps": 34.8
+    },
+    {
+      "run": 3,
+      "events_sent": 200,
+      "events_consumed": 200,
+      "publish_ms": 2615.32,
+      "e2e_ms": 4273.77,
+      "throughput_eps": 46.8
+    }
+  ],
+  "consumer_group_lag_after_burst": "GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                     HOST            CLIENT-ID\ninventory-group order-events    0          600             600             0               consumer-inventory-group-1-eda2f966-7ef8-44b5-afda-5f58185486f0 /172.20.0.1     consumer-inventory-group-1",
+  "duplicate_event_delivery": {
+    "deliveries_sent": 3,
+    "initial_stock": 20,
+    "expected_stock": 17,
+    "actual_stock": 17,
+    "processed_event_rows": 1,
+    "duplicate_side_effects": 0
+  },
+  "out_of_order_delivery": {
+    "newer_event_id": "cat_new_ab1acd25",
+    "stale_delete_event_id": "cat_stale_b39250d9",
+    "projection_preserved": true,
+    "cross_db_sync_ms": 1494.34
+  }
+}

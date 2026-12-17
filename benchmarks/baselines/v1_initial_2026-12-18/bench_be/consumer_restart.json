@@ -1,0 +1,12 @@
+{
+  "events_queued_while_offline": 10,
+  "events_recovered_after_restart": 10,
+  "lost_events": 0,
+  "initial_stock": 30,
+  "expected_stock": 20,
+  "actual_stock": 20,
+  "duplicate_side_effects": 0,
+  "consumer_restart_recovery_ms": 24860.79,
+  "lag_before_restart": "GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID\ninventory-group order-events    0          603             613             10              -               -               -",
+  "lag_after_restart": "GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                     HOST            CLIENT-ID\ninventory-group order-events    0          613             613             0               consumer-inventory-group-1-e16f90b8-03b2-4f40-afff-75f89de6c3d1 /172.20.0.1     consumer-inventory-group-1"
+}

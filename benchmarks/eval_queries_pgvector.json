@@ -1,0 +1,96 @@
+{
+  "queries": [
+    {
+      "id": "q1",
+      "type": "semantic",
+      "query": "lightweight portable laptop for software development and long battery life",
+      "relevant_names": [
+        "Apple MacBook Air M3 13-inch",
+        "Lenovo ThinkPad X1 Carbon Gen 11",
+        "HP Spectre x360 14"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "keyword+spec",
+      "query": "OLED gaming laptop RTX 4060",
+      "relevant_names": [
+        "ASUS ROG Zephyrus G14",
+        "Dell XPS 15 OLED"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "semantic",
+      "query": "wireless headphones with active noise cancellation for travel and focus",
+      "relevant_names": [
+        "Sony WH-1000XM5 Wireless",
+        "Bose QuietComfort Ultra",
+        "Apple AirPods Max",
+        "Sennheiser Momentum 4 Wireless",
+        "JBL Tune 770NC"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "semantic",
+      "query": "flagship smartphone with stylus and high resolution zoom camera",
+      "relevant_names": [
+        "Samsung Galaxy S24 Ultra",
+        "Apple iPhone 15 Pro",
+        "Google Pixel 8 Pro"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "keyword",
+      "query": "iPhone 15 Pro titanium camera",
+      "relevant_names": [
+        "Apple iPhone 15 Pro"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "semantic",
+      "query": "warm winter pullover hoodie or merino wool sweater",
+      "relevant_names": [
+        "Heavyweight Fleece Zip Hoodie",
+        "Merino Crewneck Knit Sweater"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "keyword",
+      "query": "oxford cotton shirt or tailored wool blazer",
+      "relevant_names": [
+        "Classic Oxford Button-Down Shirt",
+        "Tailored Wool-Blend Blazer"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "semantic",
+      "query": "mechanical keyboard for programming with wireless bluetooth",
+      "relevant_names": [
+        "Keychron Q1 Pro Mechanical Keyboard"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "semantic",
+      "query": "4K mirrorless camera or flying drone for video creators",
+      "relevant_names": [
+        "Sony Alpha a7 IV Mirrorless Camera",
+        "DJI Mini 4 Pro Drone"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "keyword+spec",
+      "query": "180Hz 27 inch QHD IPS gaming monitor",
+      "relevant_names": [
+        "LG UltraGear 27-inch QHD Gaming Monitor"
+      ]
+    }
+  ]
+}

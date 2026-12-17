@@ -1,0 +1,902 @@
+{
+  "vu_tiers": {
+    "1": [
+      {
+        "run": 1,
+        "http_reqs": 1016,
+        "rps": 65.5,
+        "error_rate": 0,
+        "avg_ms": 15.112,
+        "med_ms": 13.563,
+        "p95_ms": 35.218,
+        "p99_ms": 46.097,
+        "actuator": {
+          "process.cpu.usage": 0.0531,
+          "system.cpu.usage": 0.5139,
+          "jvm.memory.used": 362097504.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "1.66%",
+            "mem_usage": "372.1MiB / 768MiB",
+            "mem_pct": "48.45%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.04%",
+            "mem_usage": "217.9MiB / 768MiB",
+            "mem_pct": "28.37%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.42%",
+            "mem_usage": "182.7MiB / 512MiB",
+            "mem_pct": "35.68%"
+          },
+          "ecom-redis": {
+            "cpu": "0.62%",
+            "mem_usage": "13.94MiB / 256MiB",
+            "mem_pct": "5.45%"
+          },
+          "ecom-mongodb": {
+            "cpu": "0.54%",
+            "mem_usage": "325.6MiB / 768MiB",
+            "mem_pct": "42.39%"
+          }
+        }
+      },
+      {
+        "run": 2,
+        "http_reqs": 1011,
+        "rps": 65.17,
+        "error_rate": 0,
+        "avg_ms": 15.184,
+        "med_ms": 13.372,
+        "p95_ms": 34.957,
+        "p99_ms": 52.336,
+        "actuator": {
+          "process.cpu.usage": 0.0353,
+          "system.cpu.usage": 0.2726,
+          "jvm.memory.used": 324988200.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "1.17%",
+            "mem_usage": "372.7MiB / 768MiB",
+            "mem_pct": "48.52%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.02%",
+            "mem_usage": "218MiB / 768MiB",
+            "mem_pct": "28.38%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.51%",
+            "mem_usage": "182.7MiB / 512MiB",
+            "mem_pct": "35.68%"
+          },
+          "ecom-redis": {
+            "cpu": "0.58%",
+            "mem_usage": "13.95MiB / 256MiB",
+            "mem_pct": "5.45%"
+          },
+          "ecom-mongodb": {
+            "cpu": "0.51%",
+            "mem_usage": "325.5MiB / 768MiB",
+            "mem_pct": "42.38%"
+          }
+        }
+      },
+      {
+        "run": 3,
+        "http_reqs": 1087,
+        "rps": 70.12,
+        "error_rate": 0,
+        "avg_ms": 14.096,
+        "med_ms": 13.009,
+        "p95_ms": 32.644,
+        "p99_ms": 40.509,
+        "actuator": {
+          "process.cpu.usage": 0.0318,
+          "system.cpu.usage": 0.2171,
+          "jvm.memory.used": 341522416.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "1.27%",
+            "mem_usage": "372.4MiB / 768MiB",
+            "mem_pct": "48.49%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.03%",
+            "mem_usage": "217.6MiB / 768MiB",
+            "mem_pct": "28.34%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.45%",
+            "mem_usage": "182.7MiB / 512MiB",
+            "mem_pct": "35.68%"
+          },
+          "ecom-redis": {
+            "cpu": "0.45%",
+            "mem_usage": "13.97MiB / 256MiB",
+            "mem_pct": "5.46%"
+          },
+          "ecom-mongodb": {
+            "cpu": "47.63%",
+            "mem_usage": "326.1MiB / 768MiB",
+            "mem_pct": "42.46%"
+          }
+        }
+      }
+    ],
+    "10": [
+      {
+        "run": 1,
+        "http_reqs": 6484,
+        "rps": 415.86,
+        "error_rate": 0,
+        "avg_ms": 23.082,
+        "med_ms": 20.907,
+        "p95_ms": 56.505,
+        "p99_ms": 71.068,
+        "actuator": {
+          "process.cpu.usage": 0.2155,
+          "system.cpu.usage": 0.7014,
+          "jvm.memory.used": 365034456.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "1.02%",
+            "mem_usage": "373.4MiB / 768MiB",
+            "mem_pct": "48.61%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.02%",
+            "mem_usage": "218.5MiB / 768MiB",
+            "mem_pct": "28.45%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.67%",
+            "mem_usage": "182.8MiB / 512MiB",
+            "mem_pct": "35.70%"
+          },
+          "ecom-redis": {
+            "cpu": "0.67%",
+            "mem_usage": "14.02MiB / 256MiB",
+            "mem_pct": "5.47%"
+          },
+          "ecom-mongodb": {
+            "cpu": "1.00%",
+            "mem_usage": "328.1MiB / 768MiB",
+            "mem_pct": "42.72%"
+          }
+        }
+      },
+      {
+        "run": 2,
+        "http_reqs": 6214,
+        "rps": 398.33,
+        "error_rate": 0,
+        "avg_ms": 24.099,
+        "med_ms": 21.085,
+        "p95_ms": 61.246,
+        "p99_ms": 80.716,
+        "actuator": {
+          "process.cpu.usage": 0.1922,
+          "system.cpu.usage": 0.6961,
+          "jvm.memory.used": 370287640.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "8.46%",
+            "mem_usage": "374.2MiB / 768MiB",
+            "mem_pct": "48.72%"
+          },
+          "ecom-postgres": {
+            "cpu": "2.22%",
+            "mem_usage": "218.6MiB / 768MiB",
+            "mem_pct": "28.46%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.44%",
+            "mem_usage": "182.7MiB / 512MiB",
+            "mem_pct": "35.68%"
+          },
+          "ecom-redis": {
+            "cpu": "0.41%",
+            "mem_usage": "14.03MiB / 256MiB",
+            "mem_pct": "5.48%"
+          },
+          "ecom-mongodb": {
+            "cpu": "0.49%",
+            "mem_usage": "327.7MiB / 768MiB",
+            "mem_pct": "42.67%"
+          }
+        }
+      },
+      {
+        "run": 3,
+        "http_reqs": 6024,
+        "rps": 387.31,
+        "error_rate": 0,
+        "avg_ms": 24.815,
+        "med_ms": 21.812,
+        "p95_ms": 61.982,
+        "p99_ms": 81.39,
+        "actuator": {
+          "process.cpu.usage": 0.2007,
+          "system.cpu.usage": 0.6972,
+          "jvm.memory.used": 328362280.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "1.21%",
+            "mem_usage": "376.1MiB / 768MiB",
+            "mem_pct": "48.97%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.02%",
+            "mem_usage": "218.8MiB / 768MiB",
+            "mem_pct": "28.49%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.81%",
+            "mem_usage": "183MiB / 512MiB",
+            "mem_pct": "35.75%"
+          },
+          "ecom-redis": {
+            "cpu": "0.64%",
+            "mem_usage": "14.06MiB / 256MiB",
+            "mem_pct": "5.49%"
+          },
+          "ecom-mongodb": {
+            "cpu": "0.43%",
+            "mem_usage": "327.8MiB / 768MiB",
+            "mem_pct": "42.68%"
+          }
+        }
+      }
+    ],
+    "25": [
+      {
+        "run": 1,
+        "http_reqs": 6025,
+        "rps": 382.82,
+        "error_rate": 0.00033,
+        "avg_ms": 62.545,
+        "med_ms": 48.547,
+        "p95_ms": 155.748,
+        "p99_ms": 208.591,
+        "actuator": {
+          "process.cpu.usage": 0.1929,
+          "system.cpu.usage": 0.7483,
+          "jvm.memory.used": 357369056.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "13.53%",
+            "mem_usage": "375.5MiB / 768MiB",
+            "mem_pct": "48.89%"
+          },
+          "ecom-postgres": {
+            "cpu": "2.42%",
+            "mem_usage": "218.7MiB / 768MiB",
+            "mem_pct": "28.47%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.57%",
+            "mem_usage": "182.8MiB / 512MiB",
+            "mem_pct": "35.70%"
+          },
+          "ecom-redis": {
+            "cpu": "0.50%",
+            "mem_usage": "13.94MiB / 256MiB",
+            "mem_pct": "5.45%"
+          },
+          "ecom-mongodb": {
+            "cpu": "0.39%",
+            "mem_usage": "327.6MiB / 768MiB",
+            "mem_pct": "42.66%"
+          }
+        }
+      },
+      {
+        "run": 2,
+        "http_reqs": 6237,
+        "rps": 399.13,
+        "error_rate": 0.00064,
+        "avg_ms": 60.265,
+        "med_ms": 47.506,
+        "p95_ms": 148.412,
+        "p99_ms": 196.742,
+        "actuator": {
+          "process.cpu.usage": 0.1963,
+          "system.cpu.usage": 0.7346,
+          "jvm.memory.used": 328789408.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "0.95%",
+            "mem_usage": "376.1MiB / 768MiB",
+            "mem_pct": "48.97%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.01%",
+            "mem_usage": "218.9MiB / 768MiB",
+            "mem_pct": "28.50%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.30%",
+            "mem_usage": "182.7MiB / 512MiB",
+            "mem_pct": "35.68%"
+          },
+          "ecom-redis": {
+            "cpu": "3.02%",
+            "mem_usage": "14.45MiB / 256MiB",
+            "mem_pct": "5.65%"
+          },
+          "ecom-mongodb": {
+            "cpu": "0.40%",
+            "mem_usage": "325.9MiB / 768MiB",
+            "mem_pct": "42.44%"
+          }
+        }
+      },
+      {
+        "run": 3,
+        "http_reqs": 6409,
+        "rps": 409.79,
+        "error_rate": 0.00031,
+        "avg_ms": 58.696,
+        "med_ms": 46.032,
+        "p95_ms": 146.632,
+        "p99_ms": 175.439,
+        "actuator": {
+          "process.cpu.usage": 0.189,
+          "system.cpu.usage": 0.7128,
+          "jvm.memory.used": 339000568.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "1.22%",
+            "mem_usage": "376.4MiB / 768MiB",
+            "mem_pct": "49.01%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.03%",
+            "mem_usage": "219.1MiB / 768MiB",
+            "mem_pct": "28.52%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.56%",
+            "mem_usage": "182.9MiB / 512MiB",
+            "mem_pct": "35.73%"
+          },
+          "ecom-redis": {
+            "cpu": "0.74%",
+            "mem_usage": "14.1MiB / 256MiB",
+            "mem_pct": "5.51%"
+          },
+          "ecom-mongodb": {
+            "cpu": "0.37%",
+            "mem_usage": "328.1MiB / 768MiB",
+            "mem_pct": "42.72%"
+          }
+        }
+      }
+    ],
+    "50": [
+      {
+        "run": 1,
+        "http_reqs": 6188,
+        "rps": 393.2,
+        "error_rate": 0.00081,
+        "avg_ms": 122.209,
+        "med_ms": 91.387,
+        "p95_ms": 303.421,
+        "p99_ms": 412.3,
+        "actuator": {
+          "process.cpu.usage": 0.1899,
+          "system.cpu.usage": 0.7128,
+          "jvm.memory.used": 329532216.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "1.12%",
+            "mem_usage": "375MiB / 768MiB",
+            "mem_pct": "48.82%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.18%",
+            "mem_usage": "218.8MiB / 768MiB",
+            "mem_pct": "28.49%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.59%",
+            "mem_usage": "183.1MiB / 512MiB",
+            "mem_pct": "35.75%"
+          },
+          "ecom-redis": {
+            "cpu": "0.61%",
+            "mem_usage": "14.09MiB / 256MiB",
+            "mem_pct": "5.51%"
+          },
+          "ecom-mongodb": {
+            "cpu": "0.37%",
+            "mem_usage": "328.1MiB / 768MiB",
+            "mem_pct": "42.72%"
+          }
+        }
+      },
+      {
+        "run": 2,
+        "http_reqs": 6533,
+        "rps": 412.1,
+        "error_rate": 0.00061,
+        "avg_ms": 116.671,
+        "med_ms": 85.186,
+        "p95_ms": 286.586,
+        "p99_ms": 375.543,
+        "actuator": {
+          "process.cpu.usage": 0.2042,
+          "system.cpu.usage": 0.7035,
+          "jvm.memory.used": 348864432.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 1.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "8.87%",
+            "mem_usage": "375.8MiB / 768MiB",
+            "mem_pct": "48.94%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.12%",
+            "mem_usage": "218.9MiB / 768MiB",
+            "mem_pct": "28.51%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.52%",
+            "mem_usage": "182.7MiB / 512MiB",
+            "mem_pct": "35.68%"
+          },
+          "ecom-redis": {
+            "cpu": "0.51%",
+            "mem_usage": "14.04MiB / 256MiB",
+            "mem_pct": "5.48%"
+          },
+          "ecom-mongodb": {
+            "cpu": "48.37%",
+            "mem_usage": "328.3MiB / 768MiB",
+            "mem_pct": "42.74%"
+          }
+        }
+      },
+      {
+        "run": 3,
+        "http_reqs": 5332,
+        "rps": 332.97,
+        "error_rate": 0,
+        "avg_ms": 143.356,
+        "med_ms": 108.721,
+        "p95_ms": 388.803,
+        "p99_ms": 622.086,
+        "actuator": {
+          "process.cpu.usage": 0.1695,
+          "system.cpu.usage": 0.7784,
+          "jvm.memory.used": 344913288.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 1.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "1.44%",
+            "mem_usage": "374.7MiB / 768MiB",
+            "mem_pct": "48.79%"
+          },
+          "ecom-postgres": {
+            "cpu": "4.93%",
+            "mem_usage": "219.6MiB / 768MiB",
+            "mem_pct": "28.59%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.44%",
+            "mem_usage": "182.7MiB / 512MiB",
+            "mem_pct": "35.68%"
+          },
+          "ecom-redis": {
+            "cpu": "0.43%",
+            "mem_usage": "14.01MiB / 256MiB",
+            "mem_pct": "5.47%"
+          },
+          "ecom-mongodb": {
+            "cpu": "1.46%",
+            "mem_usage": "328.2MiB / 768MiB",
+            "mem_pct": "42.73%"
+          }
+        }
+      }
+    ],
+    "100": [
+      {
+        "run": 1,
+        "http_reqs": 5563,
+        "rps": 338.43,
+        "error_rate": 0,
+        "avg_ms": 277.655,
+        "med_ms": 192.456,
+        "p95_ms": 724.243,
+        "p99_ms": 1357.57,
+        "actuator": {
+          "process.cpu.usage": 0.1867,
+          "system.cpu.usage": 0.7943,
+          "jvm.memory.used": 324031288.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "2.11%",
+            "mem_usage": "375.8MiB / 768MiB",
+            "mem_pct": "48.93%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.03%",
+            "mem_usage": "219.3MiB / 768MiB",
+            "mem_pct": "28.55%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.36%",
+            "mem_usage": "182.7MiB / 512MiB",
+            "mem_pct": "35.68%"
+          },
+          "ecom-redis": {
+            "cpu": "0.58%",
+            "mem_usage": "14.1MiB / 256MiB",
+            "mem_pct": "5.51%"
+          },
+          "ecom-mongodb": {
+            "cpu": "1.05%",
+            "mem_usage": "326MiB / 768MiB",
+            "mem_pct": "42.45%"
+          }
+        }
+      },
+      {
+        "run": 2,
+        "http_reqs": 4955,
+        "rps": 301.81,
+        "error_rate": 0.00061,
+        "avg_ms": 311.514,
+        "med_ms": 186.345,
+        "p95_ms": 1369.001,
+        "p99_ms": 1590.889,
+        "actuator": {
+          "process.cpu.usage": 0.1526,
+          "system.cpu.usage": 0.6718,
+          "jvm.memory.used": 386323256.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "1.04%",
+            "mem_usage": "375MiB / 768MiB",
+            "mem_pct": "48.83%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.02%",
+            "mem_usage": "219.5MiB / 768MiB",
+            "mem_pct": "28.58%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.44%",
+            "mem_usage": "182.7MiB / 512MiB",
+            "mem_pct": "35.68%"
+          },
+          "ecom-redis": {
+            "cpu": "0.38%",
+            "mem_usage": "14.27MiB / 256MiB",
+            "mem_pct": "5.57%"
+          },
+          "ecom-mongodb": {
+            "cpu": "0.42%",
+            "mem_usage": "328.3MiB / 768MiB",
+            "mem_pct": "42.74%"
+          }
+        }
+      },
+      {
+        "run": 3,
+        "http_reqs": 5211,
+        "rps": 318.55,
+        "error_rate": 0.00058,
+        "avg_ms": 295.243,
+        "med_ms": 228.611,
+        "p95_ms": 853.402,
+        "p99_ms": 1274.843,
+        "actuator": {
+          "process.cpu.usage": 0.1564,
+          "system.cpu.usage": 0.7666,
+          "jvm.memory.used": 328366856.0,
+          "jvm.memory.max": 2399141885.0,
+          "hikaricp.connections.active": 0.0
+        },
+        "docker_stats": {
+          "ecom-kafka": {
+            "cpu": "1.31%",
+            "mem_usage": "376.3MiB / 768MiB",
+            "mem_pct": "49.00%"
+          },
+          "ecom-postgres": {
+            "cpu": "0.09%",
+            "mem_usage": "219.3MiB / 768MiB",
+            "mem_pct": "28.55%"
+          },
+          "ecom-seaweedfs": {
+            "cpu": "0.41%",
+            "mem_usage": "182.8MiB / 512MiB",
+            "mem_pct": "35.71%"
+          },
+          "ecom-redis": {
+            "cpu": "2.77%",
+            "mem_usage": "14.44MiB / 256MiB",
+            "mem_pct": "5.64%"
+          },
+          "ecom-mongodb": {
+            "cpu": "1.08%",
+            "mem_usage": "328.2MiB / 768MiB",
+            "mem_pct": "42.74%"
+          }
+        }
+      }
+    ]
+  },
+  "existing_k6_script": {
+    "vus_10": {
+      "exit_code": 0,
+      "metrics": {
+        "http_req_receiving": {
+          "max": 14.9639,
+          "p(90)": 0.6972199999999992,
+          "p(95)": 1.0114,
+          "avg": 0.29312763050902646,
+          "min": 0,
+          "med": 0
+        },
+        "data_received": {
+          "count": 39371047,
+          "rate": 2510434.2689025206
+        },
+        "iteration_duration": {
+          "p(95)": 67.58897999999999,
+          "avg": 48.836297103807354,
+          "min": 21.5695,
+          "med": 42.2066,
+          "max": 1706.5573,
+          "p(90)": 60.014240000000015
+        },
+        "http_req_blocked": {
+          "avg": 0.02657214181167671,
+          "min": 0,
+          "med": 0,
+          "max": 16.5634,
+          "p(90)": 0,
+          "p(95)": 0
+        },
+        "vus_max": {
+          "value": 10,
+          "min": 10,
+          "max": 10
+        },
+        "http_reqs": {
+          "count": 6149,
+          "rate": 392.08152934011633
+        },
+        "http_req_waiting": {
+          "p(90)": 31.484379999999998,
+          "p(95)": 36.34003999999999,
+          "avg": 23.887145600910596,
+          "min": 5.733,
+          "med": 20.0399,
+          "max": 1639.9
+        },
+        "http_req_failed": {
+          "passes": 3061,
+          "fails": 3088,
+          "value": 0.497804521060335
+        },
+        "checks": {
+          "passes": 3085,
+          "fails": 3061,
+          "value": 0.5019524894240156
+        },
+        "http_req_sending": {
+          "avg": 0.03888186697023908,
+          "min": 0,
+          "med": 0,
+          "max": 5.0262,
+          "p(90)": 0,
+          "p(95)": 0.512
+        },
+        "http_req_duration{expected_response:true}": {
+          "avg": 28.279965187823816,
+          "min": 5.733,
+          "med": 22.1867,
+          "max": 1639.9,
+          "p(90)": 33.263740000000006,
+          "p(95)": 38.45135999999998
+        },
+        "http_req_connecting": {
+          "max": 2.6391,
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0.012566579931696213,
+          "min": 0,
+          "med": 0
+        },
+        "data_sent": {
+          "count": 2019486,
+          "rate": 128769.41931386472
+        },
+        "iterations": {
+          "rate": 195.94511947669176,
+          "count": 3073
+        },
+        "vus": {
+          "value": 10,
+          "min": 10,
+          "max": 10
+        },
+        "http_req_tls_handshaking": {
+          "avg": 0,
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0
+        },
+        "http_req_duration": {
+          "max": 1639.9,
+          "p(90)": 31.821099999999998,
+          "p(95)": 36.51652,
+          "avg": 24.21915509838988,
+          "min": 5.733,
+          "med": 20.3644
+        }
+      }
+    },
+    "vus_50": {
+      "exit_code": 0,
+      "metrics": {
+        "data_received": {
+          "count": 18254490,
+          "rate": 1156991.2526925993
+        },
+        "http_reqs": {
+          "count": 3561,
+          "rate": 225.70040854816244
+        },
+        "http_req_receiving": {
+          "avg": 0.2546180848076384,
+          "min": 0,
+          "med": 0,
+          "max": 8.8784,
+          "p(90)": 0.6558,
+          "p(95)": 0.9038
+        },
+        "checks": {
+          "passes": 1794,
+          "fails": 1764,
+          "value": 0.5042158516020236
+        },
+        "iterations": {
+          "count": 1779,
+          "rate": 112.75513249288991
+        },
+        "vus": {
+          "value": 50,
+          "min": 50,
+          "max": 50
+        },
+        "http_req_connecting": {
+          "p(95)": 0,
+          "avg": 0.022056753720864918,
+          "min": 0,
+          "med": 0,
+          "max": 4.4758,
+          "p(90)": 0
+        },
+        "http_req_tls_handshaking": {
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0,
+          "min": 0
+        },
+        "vus_max": {
+          "value": 50,
+          "min": 50,
+          "max": 50
+        },
+        "http_req_duration{expected_response:true}": {
+          "avg": 355.9949470228158,
+          "min": 4.7151,
+          "med": 108.1049,
+          "max": 1527.7836,
+          "p(90)": 1290.9278,
+          "p(95)": 1316.54804
+        },
+        "http_req_blocked": {
+          "p(95)": 0,
+          "avg": 0.03646593653468127,
+          "min": 0,
+          "med": 0,
+          "max": 15.8118,
+          "p(90)": 0
+        },
+        "http_req_duration": {
+          "min": 4.7151,
+          "med": 87.7247,
+          "max": 1527.7836,
+          "p(90)": 1240.568,
+          "p(95)": 1291.2335,
+          "avg": 211.5503401291769
+        },
+        "http_req_failed": {
+          "fails": 1797,
+          "passes": 1764,
+          "value": 0.4953664700926706
+        },
+        "data_sent": {
+          "count": 1169328,
+          "rate": 74113.39717124563
+        },
+        "iteration_duration": {
+          "avg": 423.67442169758334,
+          "min": 19.8666,
+          "med": 193.0965,
+          "max": 1567.5764,
+          "p(90)": 1319.1857,
+          "p(95)": 1370.23769
+        },
+        "http_req_waiting": {
+          "avg": 211.264094018534,
+          "min": 4.7151,
+          "med": 87.5142,
+          "max": 1527.7836,
+          "p(90)": 1240.5327,
+          "p(95)": 1290.9686
+        },
+        "http_req_sending": {
+          "avg": 0.03162802583543948,
+          "min": 0,
+          "med": 0,
+          "max": 2.5075,
+          "p(90)": 0,
+          "p(95)": 0.3283
+        }
+      }
+    }
+  }
+}

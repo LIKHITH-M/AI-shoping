@@ -135,8 +135,15 @@ frontend/blob-report/
 *.pyc
 analytics/data/
 analytics/output/bench/
+analytics/output/bench_d_*/
 
-# Documentation (local only, except root README.md)
+# Benchmark transient artifacts (keep JSON results & baseline snapshots)
+benchmarks/results/*.log
+benchmarks/results/*.pid
+benchmarks/results/**/*.wav
+
+# Documentation (local only, except root README.md and BENCHMARK_REPORT.md)
 *.md
 !/README.md
+!/BENCHMARK_REPORT.md
 

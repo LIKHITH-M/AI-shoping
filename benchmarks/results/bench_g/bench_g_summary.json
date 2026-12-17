@@ -1,0 +1,284 @@
+{
+  "eval_dataset_size": 8,
+  "voice_samples": 6,
+  "chat_latency_ms": {
+    "avg": 7161.36,
+    "med": 7194.3,
+    "p95": 12866.67,
+    "repeat_prompt1_ms": [
+      6955.07,
+      4919.07,
+      5795.67
+    ]
+  },
+  "voice_stt_latency_ms": {
+    "avg": 574.41,
+    "p95": 873.9,
+    "success_count": 6
+  },
+  "tool_direct_latency_ms": {
+    "compare_avg": 20.49,
+    "optimize_bundle_avg": 49.48
+  },
+  "quality_rates": {
+    "budget_violation_rate": 0.125,
+    "unsupported_claim_rate": 0.0,
+    "recommendation_relevance_rate": 0.875,
+    "tool_calling_success_rate": 1.0
+  },
+  "actuator_metrics": {
+    "ai.chat.latency": [
+      {
+        "statistic": "COUNT",
+        "value": 12.0
+      },
+      {
+        "statistic": "TOTAL_TIME",
+        "value": 80.4804561
+      },
+      {
+        "statistic": "MAX",
+        "value": 12.8277527
+      }
+    ],
+    "ai.voice.transcription.latency": [
+      {
+        "statistic": "COUNT",
+        "value": 6.0
+      },
+      {
+        "statistic": "TOTAL_TIME",
+        "value": 3.2280618
+      },
+      {
+        "statistic": "MAX",
+        "value": 0.8268072
+      }
+    ],
+    "ai.embedding.latency": [
+      {
+        "statistic": "COUNT",
+        "value": 38.0
+      },
+      {
+        "statistic": "TOTAL_TIME",
+        "value": 17.0191579
+      },
+      {
+        "statistic": "MAX",
+        "value": 0.5115208
+      }
+    ]
+  },
+  "chat_records": [
+    {
+      "id": "ai_1",
+      "wall_ms": 12866.67,
+      "modelUsed": "openai/gpt-oss-20b",
+      "degradedFallback": false,
+      "tool_success": true,
+      "recommended_count": 5,
+      "recommended_names": [
+        "JBL Tune 770NC",
+        "Sony WH-1000XM5 Wireless",
+        "Sennheiser Momentum 4 Wireless",
+        "Apple AirPods Max",
+        "Bose QuietComfort Ultra"
+      ],
+      "has_comparison": false,
+      "has_bundle": false,
+      "budget_violation": true,
+      "unsupported_claims": 0,
+      "relevant": true,
+      "assistant_preview": "**Recommendation**\n\n- **JBL Tune\u202f770NC** \u2013 \u20b95,999  \n  - Wireless, Bluetooth\u202f5.3, Adaptive Noise Cancelling  \n  - 44\u202fh battery (ANC on) / 70\u202fh (ANC off)  \n  - Lightweight, foldable design  \n\nThis is the only verified product in the catalog t"
+    },
+    {
+      "id": "ai_2",
+      "wall_ms": 8479.82,
+      "modelUsed": "qwen/qwen3.8-27b",
+      "degradedFallback": false,
+      "tool_success": true,
+      "recommended_count": 3,
+      "recommended_names": [
+        "ASUS ROG Zephyrus G14",
+        "HP Spectre x360 14",
+        "Apple MacBook Air M3 13-inch"
+      ],
+      "has_comparison": false,
+      "has_bundle": false,
+      "budget_violation": false,
+      "unsupported_claims": 0,
+      "relevant": true,
+      "assistant_preview": "Here's the best match for your needs:\n\n## \ud83c\udfc6 ASUS ROG Zephyrus G14 \u2014 \u20b91,34,990\n\n**Why it fits your coding + video editing use case:**\n\n| Spec | Detail | Why it matters |\n|------|--------|----------------|\n| **GPU** | NVIDIA GeForce **RTX 406"
+    },
+    {
+      "id": "ai_3",
+      "wall_ms": 1661.85,
+      "modelUsed": "openai/gpt-oss-20b",
+      "degradedFallback": false,
+      "tool_success": true,
+      "recommended_count": 2,
+      "recommended_names": [
+        "Nothing Phone (2)",
+        "OnePlus 12 5G"
+      ],
+      "has_comparison": false,
+      "has_bundle": false,
+      "budget_violation": false,
+      "unsupported_claims": 0,
+      "relevant": true,
+      "assistant_preview": "Here are the smartphones that are **\u20b965\u202f000 or less** in our catalog:\n\n| # | Product | Brand | Price (\u20b9) | Key Specs |\n|---|---------|-------|-----------|-----------|\n| 1 | **Nothing Phone (2)** | Nothing | **\u20b939\u202f999** | 12\u202fGB RAM, 256\u202fGB s"
+    },
+    {
+      "id": "ai_4",
+      "wall_ms": 5730.77,
+      "modelUsed": "openai/gpt-oss-20b",
+      "degradedFallback": false,
+      "tool_success": true,
+      "recommended_count": 4,
+      "recommended_names": [
+        "Heavyweight Fleece Zip Hoodie",
+        "Merino Crewneck Knit Sweater",
+        "Classic Oxford Button-Down Shirt",
+        "Selvedge Slim-Fit Denim Jeans"
+      ],
+      "has_comparison": false,
+      "has_bundle": false,
+      "budget_violation": false,
+      "unsupported_claims": 0,
+      "relevant": false,
+      "assistant_preview": "**Warm winter clothing under \u20b95000**\n\n- Heavyweight Fleece Zip Hoodie \u2013 \u20b94,995  \n- Merino Crewneck Knit Sweater \u2013 \u20b92,990"
+    },
+    {
+      "id": "ai_5",
+      "wall_ms": 7194.3,
+      "modelUsed": "openai/gpt-oss-20b",
+      "degradedFallback": false,
+      "tool_success": true,
+      "recommended_count": 1,
+      "recommended_names": [
+        "Keychron Q1 Pro Mechanical Keyboard"
+      ],
+      "has_comparison": false,
+      "has_bundle": false,
+      "budget_violation": false,
+      "unsupported_claims": 0,
+      "relevant": true,
+      "assistant_preview": "Keychron Q1 Pro Mechanical Keyboard \u2013 \u20b918,499.00 (available, 22 in stock)"
+    },
+    {
+      "id": "ai_6",
+      "wall_ms": 8622.65,
+      "modelUsed": "openai/gpt-oss-20b",
+      "degradedFallback": false,
+      "tool_success": true,
+      "recommended_count": 5,
+      "recommended_names": [
+        "Apple MacBook Air M3 13-inch",
+        "Lenovo ThinkPad X1 Carbon Gen 11",
+        "HP Spectre x360 14",
+        "Dell XPS 15 OLED",
+        "ASUS ROG Zephyrus G14"
+      ],
+      "has_comparison": false,
+      "has_bundle": false,
+      "budget_violation": false,
+      "unsupported_claims": 0,
+      "relevant": true,
+      "assistant_preview": "**Apple MacBook Air\u202fM3\u202f13\u2011inch**  \n- Price: \u20b9114,900  \n- Processor: Apple\u202fM3 (8\u2011core CPU)  \n- RAM: 16\u202fGB Unified Memory  \n- Storage: 512\u202fGB SSD  \n- GPU: 10\u2011core Apple GPU  \n- Battery: 52.6\u202fWh (up to 18\u202fhrs)  \n\n**Lenovo ThinkPad\u202fX1\u202fCarbon\u202fGe"
+    },
+    {
+      "id": "ai_7",
+      "wall_ms": 9275.0,
+      "modelUsed": "openai/gpt-oss-20b",
+      "degradedFallback": false,
+      "tool_success": true,
+      "recommended_count": 6,
+      "recommended_names": [
+        "JBL Tune 770NC",
+        "LG UltraGear 27-inch QHD Gaming Monitor",
+        "Sony WH-1000XM5 Wireless",
+        "Bose QuietComfort Ultra",
+        "Sennheiser Momentum 4 Wireless",
+        "Keychron Q1 Pro Mechanical Keyboard"
+      ],
+      "has_comparison": false,
+      "has_bundle": true,
+      "budget_violation": false,
+      "unsupported_claims": 0,
+      "relevant": true,
+      "assistant_preview": "No combination of a headphone and an electronics item from the catalog fits within your \u20b935,000 budget.  \nThe closest bundle is the **Sennheiser Momentum\u202f4 Wireless (\u20b927,990) + Keychron Q1 Pro Mechanical Keyboard (\u20b918,499)**, totaling **\u20b946"
+    },
+    {
+      "id": "ai_8",
+      "wall_ms": 7274.05,
+      "modelUsed": "qwen/qwen3.8-27b",
+      "degradedFallback": false,
+      "tool_success": true,
+      "recommended_count": 0,
+      "recommended_names": [],
+      "has_comparison": false,
+      "has_bundle": false,
+      "budget_violation": false,
+      "unsupported_claims": 0,
+      "relevant": true,
+      "assistant_preview": "I cannot recommend an Apple MacBook under \u20b920,000 because no such product exists in the verified catalog. Apple MacBooks are significantly more expensive than this budget. Please check the store for other laptop brands or increase your budg"
+    }
+  ],
+  "voice_records": [
+    {
+      "phrase": "Find wireless noise cancelling headphones under twenty five thousand rupees",
+      "trial": 1,
+      "transcript": "Find wireless noise cancelling headphones under Rs. 25,000",
+      "model": "whisper-large-v3-turbo",
+      "service_ms": 830,
+      "wall_ms": 873.9,
+      "status": 200
+    },
+    {
+      "phrase": "Find wireless noise cancelling headphones under twenty five thousand rupees",
+      "trial": 2,
+      "transcript": "Find wireless noise cancelling headphones under Rs. 25,000",
+      "model": "whisper-large-v3-turbo",
+      "service_ms": 566,
+      "wall_ms": 603.58,
+      "status": 200
+    },
+    {
+      "phrase": "Show me a lightweight laptop for software development",
+      "trial": 1,
+      "transcript": "Show me a lightweight laptop for software development.",
+      "model": "whisper-large-v3-turbo",
+      "service_ms": 244,
+      "wall_ms": 271.78,
+      "status": 200
+    },
+    {
+      "phrase": "Show me a lightweight laptop for software development",
+      "trial": 2,
+      "transcript": "Show me a lightweight laptop for software development.",
+      "model": "whisper-large-v3-turbo",
+      "service_ms": 469,
+      "wall_ms": 504.06,
+      "status": 200
+    },
+    {
+      "phrase": "Compare Apple iPhone 15 Pro and Samsung Galaxy S24 Ultra",
+      "trial": 1,
+      "transcript": "Compare Apple iPhone 15 Pro and Samsung Galaxy S24 Ultra.",
+      "model": "whisper-large-v3-turbo",
+      "service_ms": 580,
+      "wall_ms": 611.38,
+      "status": 200
+    },
+    {
+      "phrase": "Compare Apple iPhone 15 Pro and Samsung Galaxy S24 Ultra",
+      "trial": 2,
+      "transcript": "Compare Apple iPhone 15 Pro and Samsung Galaxy S24 Ultra.",
+      "model": "whisper-large-v3-turbo",
+      "service_ms": 543,
+      "wall_ms": 581.76,
+      "status": 200
+    }
+  ]
+}
