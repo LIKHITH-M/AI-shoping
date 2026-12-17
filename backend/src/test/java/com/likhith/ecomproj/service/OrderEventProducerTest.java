@@ -9,6 +9,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -88,7 +89,7 @@ class OrderEventProducerTest {
 
     @Test
     void testPublishOrderPlacedEventSync_BrokerFailurePropagates() {
-        CompletableFuture failed = new CompletableFuture();
+        CompletableFuture<SendResult<String, OrderPlacedEvent>> failed = new CompletableFuture<>();
         failed.completeExceptionally(new RuntimeException("Kafka broker unavailable"));
         when(kafkaTemplate.send(anyString(), anyString(), any(OrderPlacedEvent.class)))
                 .thenReturn(failed);

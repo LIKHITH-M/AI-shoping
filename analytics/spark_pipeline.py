@@ -15,8 +15,8 @@ from pathlib import Path
 
 
 def run_spark_batch(input_path: str, output_dir: str, master: str = "local[*]", fp_min_orders: int = 50):
-    from pyspark.sql import SparkSession, functions as F
-    from pyspark.sql.types import StructType, StructField, StringType, IntegerType, LongType, DoubleType, BooleanType
+    from pyspark.sql import SparkSession, functions as F  # pyrefly: ignore[missing-import]
+    from pyspark.sql.types import StructType, StructField, StringType, IntegerType, LongType, DoubleType, BooleanType  # pyrefly: ignore[missing-import]
 
     start = time.perf_counter()
     spark = (
@@ -115,7 +115,7 @@ def run_spark_batch(input_path: str, output_dir: str, master: str = "local[*]", 
     rules_count = 0
     if basket_count >= fp_min_orders:
         try:
-            from pyspark.ml.fpm import FPGrowth
+            from pyspark.ml.fpm import FPGrowth  # pyrefly: ignore[missing-import]
             fp = FPGrowth(itemsCol="items", minSupport=0.05, minConfidence=0.3)
             model = fp.fit(order_baskets)
             rules_count = model.associationRules.count()
@@ -138,8 +138,8 @@ def run_spark_batch(input_path: str, output_dir: str, master: str = "local[*]", 
 
 def run_spark_streaming(kafka_bootstrap: str, checkpoint_dir: str, output_dir: str):
     """Structured Streaming job reading `user-behavior-events` with 10-minute watermark & sliding window."""
-    from pyspark.sql import SparkSession, functions as F
-    from pyspark.sql.types import StructType, StructField, StringType, IntegerType, LongType
+    from pyspark.sql import SparkSession, functions as F  # pyrefly: ignore[missing-import]
+    from pyspark.sql.types import StructType, StructField, StringType, IntegerType, LongType  # pyrefly: ignore[missing-import]
 
     spark = (
         SparkSession.builder
