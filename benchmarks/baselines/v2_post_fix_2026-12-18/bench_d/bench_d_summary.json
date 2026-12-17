@@ -1,0 +1,145 @@
+{
+  "kafka_streaming_jar_bundled": false,
+  "datasets": [
+    {
+      "datasetSize": 1000,
+      "fileSizeMB": 0.27,
+      "python": {
+        "avgElapsedMs": 25.64,
+        "runsMs": [
+          25.87,
+          25.92,
+          25.13
+        ],
+        "avgThroughput": 39011.8,
+        "peakMemMB": 0.64
+      },
+      "pyspark": {
+        "avgTotalMs": 10002.94,
+        "avgStartupMs": 1273.62,
+        "avgProcessingMs": 8532.03,
+        "runsTotalMs": [
+          9612.14,
+          10155.07,
+          10241.6
+        ],
+        "avgTotalThroughput": 100.05,
+        "avgProcThroughput": 117.26,
+        "containerStats": "0.12%|149.1MiB / 1GiB"
+      },
+      "speedupVsPythonTotal": 0.003
+    },
+    {
+      "datasetSize": 10000,
+      "fileSizeMB": 2.69,
+      "python": {
+        "avgElapsedMs": 449.23,
+        "runsMs": [
+          464.59,
+          435.43,
+          447.68
+        ],
+        "avgThroughput": 22275.78,
+        "peakMemMB": 3.863
+      },
+      "pyspark": {
+        "avgTotalMs": 10702.18,
+        "avgStartupMs": 1143.72,
+        "avgProcessingMs": 9266.28,
+        "runsTotalMs": [
+          10550.07,
+          10494.34,
+          11062.14
+        ],
+        "avgTotalThroughput": 934.91,
+        "avgProcThroughput": 1079.66,
+        "containerStats": "0.11%|150MiB / 1GiB"
+      },
+      "speedupVsPythonTotal": 0.042
+    },
+    {
+      "datasetSize": 50000,
+      "fileSizeMB": 13.39,
+      "python": {
+        "avgElapsedMs": 1149.71,
+        "runsMs": [
+          1210.12,
+          1118.55,
+          1120.46
+        ],
+        "avgThroughput": 43547.78,
+        "peakMemMB": 18.273
+      },
+      "pyspark": {
+        "avgTotalMs": 11214.86,
+        "avgStartupMs": 1161.77,
+        "avgProcessingMs": 9739.01,
+        "runsTotalMs": [
+          11058.0,
+          11066.85,
+          11519.73
+        ],
+        "avgTotalThroughput": 4460.0,
+        "avgProcThroughput": 5136.08,
+        "containerStats": "0.12%|150.7MiB / 1GiB"
+      },
+      "speedupVsPythonTotal": 0.103
+    },
+    {
+      "datasetSize": 100000,
+      "fileSizeMB": 26.79,
+      "python": {
+        "avgElapsedMs": 5159.47,
+        "runsMs": [
+          5146.72,
+          5078.95,
+          5252.75
+        ],
+        "avgThroughput": 19385.53,
+        "peakMemMB": 36.413
+      },
+      "pyspark": {
+        "avgTotalMs": 12688.67,
+        "avgStartupMs": 1302.94,
+        "avgProcessingMs": 11088.4,
+        "runsTotalMs": [
+          13179.3,
+          12764.67,
+          12122.04
+        ],
+        "avgTotalThroughput": 7890.41,
+        "avgProcThroughput": 9036.4,
+        "containerStats": "0.08%|151.4MiB / 1GiB"
+      },
+      "speedupVsPythonTotal": 0.407
+    },
+    {
+      "datasetSize": 250000,
+      "fileSizeMB": 66.95,
+      "python": {
+        "avgElapsedMs": 6898.04,
+        "runsMs": [
+          8927.34,
+          5949.44,
+          5817.35
+        ],
+        "avgThroughput": 37666.52,
+        "peakMemMB": 89.399
+      },
+      "pyspark": {
+        "avgTotalMs": 14937.14,
+        "avgStartupMs": 1203.43,
+        "avgProcessingMs": 13491.51,
+        "runsTotalMs": [
+          15042.17,
+          14198.04,
+          15571.21
+        ],
+        "avgTotalThroughput": 16761.09,
+        "avgProcThroughput": 18573.95,
+        "containerStats": "0.09%|151.8MiB / 1GiB"
+      },
+      "speedupVsPythonTotal": 0.462
+    }
+  ]
+}

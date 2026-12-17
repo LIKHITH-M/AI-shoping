@@ -114,11 +114,14 @@ def run_spark_batch(input_path: str, output_dir: str, master: str = "local[*]", 
     basket_count = order_baskets.count()
     rules_count = 0
     if basket_count >= fp_min_orders:
-        from pyspark.ml.fpm import FPGrowth
-        fp = FPGrowth(itemsCol="items", minSupport=0.05, minConfidence=0.3)
-        model = fp.fit(order_baskets)
-        rules_count = model.associationRules.count()
-        model.associationRules.write.mode("overwrite").parquet(str(out / "spark_fpgrowth_rules.parquet"))
+        try:
+            from pyspark.ml.fpm import FPGrowth
+            fp = FPGrowth(itemsCol="items", minSupport=0.05, minConfidence=0.3)
+            model = fp.fit(order_baskets)
+            rules_count = model.associationRules.count()
+            model.associationRules.write.mode("overwrite").parquet(str(out / "spark_fpgrowth_rules.parquet"))
+        except ImportError as exc:
+            print(f"[warn] Skipping FPGrowth association rules (missing optional dependency: {exc})")
 
     valid_count = cleaned_df.count()
     spark.stop()

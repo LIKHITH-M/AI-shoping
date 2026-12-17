@@ -5,6 +5,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.concurrent.TimeUnit;
+
 @Service
 public class OrderEventProducer {
 
@@ -24,6 +26,22 @@ public class OrderEventProducer {
             });
         } catch (Exception e) {
             System.err.println("Kafka is not available, skipping event publish: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Synchronously awaits Kafka broker acknowledgment so callers like OutboxPublisher
+     * only mark events PUBLISHED once the broker confirms receipt.
+     */
+    public void publishOrderPlacedEventSync(OrderPlacedEvent event) {
+        try {
+            kafkaTemplate.send(TOPIC, event.getOrderId(), event).get(5, TimeUnit.SECONDS);
+            System.out.println("✅ Published OrderPlacedEvent to Kafka for order: " + event.getOrderId());
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while publishing OrderPlacedEvent to Kafka", ie);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to publish OrderPlacedEvent to Kafka: " + e.getMessage(), e);
         }
     }
 }

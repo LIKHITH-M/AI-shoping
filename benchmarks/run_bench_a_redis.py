@@ -186,7 +186,6 @@ def run_k6_suite(mode_label, vus=10, duration="15s", runs=3, check_redis=True):
                 k: round(metrics[ep]["values"][k], 3)
                 for k in ("avg", "med", "p(95)", "p(99)")
             }
-            rec["endpoints"][ep]["count"] = metrics[ep]["values"].get("count", 0)
 
         if red_before and red_after:
             hits = red_after["hits"] - red_before["hits"]

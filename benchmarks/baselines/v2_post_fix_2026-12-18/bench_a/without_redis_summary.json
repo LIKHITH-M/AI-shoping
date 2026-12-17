@@ -1,0 +1,152 @@
+{
+  "mode": "without_redis",
+  "k6_runs": [
+    {
+      "run": 1,
+      "http_reqs": 4644,
+      "rps": 295.09,
+      "http_req_failed_rate": 0,
+      "overall_duration_ms": {
+        "avg": 32.163,
+        "med": 24.519,
+        "p(95)": 77.453,
+        "p(99)": 116.131
+      },
+      "endpoints": {
+        "ep_products_listing_ms": {
+          "avg": 23.2,
+          "med": 21.667,
+          "p(95)": 37.22,
+          "p(99)": 49.922,
+          "count": 0
+        },
+        "ep_product_detail_ms": {
+          "avg": 13.082,
+          "med": 10.725,
+          "p(95)": 27.275,
+          "p(99)": 43.32,
+          "count": 0
+        },
+        "ep_customer_profile_ms": {
+          "avg": 28.805,
+          "med": 26.335,
+          "p(95)": 46.371,
+          "p(99)": 60.683,
+          "count": 0
+        },
+        "ep_products_trending_ms": {
+          "avg": 63.124,
+          "med": 55.216,
+          "p(95)": 107.827,
+          "p(99)": 138.238,
+          "count": 0
+        }
+      },
+      "pg_delta": {
+        "seq_scan": 4679,
+        "idx_scan": 2346,
+        "total_table_scans": 7025,
+        "xact_commit": 7029,
+        "tup_fetched": 3229
+      }
+    },
+    {
+      "run": 2,
+      "http_reqs": 6952,
+      "rps": 442.57,
+      "http_req_failed_rate": 0,
+      "overall_duration_ms": {
+        "avg": 21.438,
+        "med": 16.543,
+        "p(95)": 48.496,
+        "p(99)": 63.424
+      },
+      "endpoints": {
+        "ep_products_listing_ms": {
+          "avg": 16.019,
+          "med": 14.809,
+          "p(95)": 28.95,
+          "p(99)": 38.529,
+          "count": 0
+        },
+        "ep_product_detail_ms": {
+          "avg": 8.216,
+          "med": 7.383,
+          "p(95)": 13.753,
+          "p(99)": 21.183,
+          "count": 0
+        },
+        "ep_customer_profile_ms": {
+          "avg": 19.523,
+          "med": 18.023,
+          "p(95)": 34.082,
+          "p(99)": 43.846,
+          "count": 0
+        },
+        "ep_products_trending_ms": {
+          "avg": 41.679,
+          "med": 39.637,
+          "p(95)": 60.115,
+          "p(99)": 73.995,
+          "count": 0
+        }
+      },
+      "pg_delta": {
+        "seq_scan": 6867,
+        "idx_scan": 3434,
+        "total_table_scans": 10301,
+        "xact_commit": 10313,
+        "tup_fetched": 4378
+      }
+    },
+    {
+      "run": 3,
+      "http_reqs": 8400,
+      "rps": 536.4,
+      "http_req_failed_rate": 0,
+      "overall_duration_ms": {
+        "avg": 17.761,
+        "med": 12.293,
+        "p(95)": 43.096,
+        "p(99)": 57.55
+      },
+      "endpoints": {
+        "ep_products_listing_ms": {
+          "avg": 13.238,
+          "med": 11.061,
+          "p(95)": 29.944,
+          "p(99)": 38.046,
+          "count": 0
+        },
+        "ep_product_detail_ms": {
+          "avg": 5.979,
+          "med": 5.597,
+          "p(95)": 8.523,
+          "p(99)": 13.036,
+          "count": 0
+        },
+        "ep_customer_profile_ms": {
+          "avg": 16.776,
+          "med": 13.265,
+          "p(95)": 33.894,
+          "p(99)": 53.395,
+          "count": 0
+        },
+        "ep_products_trending_ms": {
+          "avg": 34.815,
+          "med": 31.288,
+          "p(95)": 52.83,
+          "p(99)": 71.045,
+          "count": 0
+        }
+      },
+      "pg_delta": {
+        "seq_scan": 8143,
+        "idx_scan": 4072,
+        "total_table_scans": 12215,
+        "xact_commit": 12229,
+        "tup_fetched": 4794
+      }
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Drains MongoDB-side outbox events to Kafka `catalog-events` so authoritative MongoDB
@@ -66,7 +67,8 @@ public class MongoOutboxPublisher {
                     ce.setAttributes(doc.getAttributes());
                 }
 
-                genericKafkaTemplate.send("catalog-events", String.valueOf(ce.getProductId()), ce);
+                genericKafkaTemplate.send("catalog-events", String.valueOf(ce.getProductId()), ce)
+                        .get(5, TimeUnit.SECONDS);
                 evt.setStatus("PUBLISHED");
                 evt.setProcessedAt(new Date());
                 mongoOutboxRepo.save(evt);

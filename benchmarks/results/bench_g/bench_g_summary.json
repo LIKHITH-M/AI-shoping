@@ -2,28 +2,28 @@
   "eval_dataset_size": 8,
   "voice_samples": 6,
   "chat_latency_ms": {
-    "avg": 7161.36,
-    "med": 7194.3,
-    "p95": 12866.67,
+    "avg": 6682.15,
+    "med": 6491.14,
+    "p95": 12746.28,
     "repeat_prompt1_ms": [
-      6955.07,
-      4919.07,
-      5795.67
+      5065.55,
+      3936.78,
+      4819.38
     ]
   },
   "voice_stt_latency_ms": {
-    "avg": 574.41,
-    "p95": 873.9,
+    "avg": 480.52,
+    "p95": 565.69,
     "success_count": 6
   },
   "tool_direct_latency_ms": {
-    "compare_avg": 20.49,
-    "optimize_bundle_avg": 49.48
+    "compare_avg": 30.61,
+    "optimize_bundle_avg": 88.48
   },
   "quality_rates": {
-    "budget_violation_rate": 0.125,
+    "budget_violation_rate": 0.0,
     "unsupported_claim_rate": 0.0,
-    "recommendation_relevance_rate": 0.875,
+    "recommendation_relevance_rate": 1.0,
     "tool_calling_success_rate": 1.0
   },
   "actuator_metrics": {
@@ -34,11 +34,11 @@
       },
       {
         "statistic": "TOTAL_TIME",
-        "value": 80.4804561
+        "value": 75.096361
       },
       {
         "statistic": "MAX",
-        "value": 12.8277527
+        "value": 12.6976187
       }
     ],
     "ai.voice.transcription.latency": [
@@ -48,54 +48,50 @@
       },
       {
         "statistic": "TOTAL_TIME",
-        "value": 3.2280618
+        "value": 2.6580509
       },
       {
         "statistic": "MAX",
-        "value": 0.8268072
+        "value": 0.5109222
       }
     ],
     "ai.embedding.latency": [
       {
         "statistic": "COUNT",
-        "value": 38.0
+        "value": 26.0
       },
       {
         "statistic": "TOTAL_TIME",
-        "value": 17.0191579
+        "value": 12.2052918
       },
       {
         "statistic": "MAX",
-        "value": 0.5115208
+        "value": 1.0554098
       }
     ]
   },
   "chat_records": [
     {
       "id": "ai_1",
-      "wall_ms": 12866.67,
-      "modelUsed": "openai/gpt-oss-20b",
+      "wall_ms": 12746.28,
+      "modelUsed": "qwen/qwen3.8-27b",
       "degradedFallback": false,
       "tool_success": true,
-      "recommended_count": 5,
+      "recommended_count": 1,
       "recommended_names": [
-        "JBL Tune 770NC",
-        "Sony WH-1000XM5 Wireless",
-        "Sennheiser Momentum 4 Wireless",
-        "Apple AirPods Max",
-        "Bose QuietComfort Ultra"
+        "JBL Tune 770NC"
       ],
       "has_comparison": false,
       "has_bundle": false,
-      "budget_violation": true,
+      "budget_violation": false,
       "unsupported_claims": 0,
       "relevant": true,
-      "assistant_preview": "**Recommendation**\n\n- **JBL Tune\u202f770NC** \u2013 \u20b95,999  \n  - Wireless, Bluetooth\u202f5.3, Adaptive Noise Cancelling  \n  - 44\u202fh battery (ANC on) / 70\u202fh (ANC off)  \n  - Lightweight, foldable design  \n\nThis is the only verified product in the catalog t"
+      "assistant_preview": "Here's the best match in our catalog for wireless noise-cancelling headphones under \u20b925,000:\n\n## JBL Tune 770NC \u2014 \u20b95,999\n**In stock (45 units)**\n\n| Spec | Detail |\n|------|--------|\n| **Noise Cancellation** | Adaptive ANC + Ambient Aware |\n"
     },
     {
       "id": "ai_2",
-      "wall_ms": 8479.82,
-      "modelUsed": "qwen/qwen3.8-27b",
+      "wall_ms": 7859.62,
+      "modelUsed": "openai/gpt-oss-20b",
       "degradedFallback": false,
       "tool_success": true,
       "recommended_count": 3,
@@ -109,12 +105,12 @@
       "budget_violation": false,
       "unsupported_claims": 0,
       "relevant": true,
-      "assistant_preview": "Here's the best match for your needs:\n\n## \ud83c\udfc6 ASUS ROG Zephyrus G14 \u2014 \u20b91,34,990\n\n**Why it fits your coding + video editing use case:**\n\n| Spec | Detail | Why it matters |\n|------|--------|----------------|\n| **GPU** | NVIDIA GeForce **RTX 406"
+      "assistant_preview": "**Recommended Laptop**\n\n- **ASUS ROG\u202fZephyrus\u202fG14** \u2013 \u20b9134,990  \n  - RTX\u202f4060 8\u202fGB GPU  \n  - 16\u202fGB LPDDR5X RAM  \n  - 1\u202fTB PCIe\u202f4.0 SSD  \n  - 14\u2011inch 120\u202fHz OLED display  \n\nThis model meets your coding and video\u2011editing needs, includes an RT"
     },
     {
       "id": "ai_3",
-      "wall_ms": 1661.85,
-      "modelUsed": "openai/gpt-oss-20b",
+      "wall_ms": 3666.74,
+      "modelUsed": "openai/gpt-oss-120b",
       "degradedFallback": false,
       "tool_success": true,
       "recommended_count": 2,
@@ -127,31 +123,31 @@
       "budget_violation": false,
       "unsupported_claims": 0,
       "relevant": true,
-      "assistant_preview": "Here are the smartphones that are **\u20b965\u202f000 or less** in our catalog:\n\n| # | Product | Brand | Price (\u20b9) | Key Specs |\n|---|---------|-------|-----------|-----------|\n| 1 | **Nothing Phone (2)** | Nothing | **\u20b939\u202f999** | 12\u202fGB RAM, 256\u202fGB s"
+      "assistant_preview": "Here are the in\u2011stock smartphones that meet your **Mobile** filter and stay within a **\u20b965,000** budget:\n\n| # | Smartphone | Brand | Price (\u20b9) | Key Specs | Why it fits |\n|---|------------|-------|----------|-----------|-------------|\n| 1 |"
     },
     {
       "id": "ai_4",
-      "wall_ms": 5730.77,
+      "wall_ms": 7318.89,
       "modelUsed": "openai/gpt-oss-20b",
       "degradedFallback": false,
       "tool_success": true,
       "recommended_count": 4,
       "recommended_names": [
         "Heavyweight Fleece Zip Hoodie",
-        "Merino Crewneck Knit Sweater",
+        "Selvedge Slim-Fit Denim Jeans",
         "Classic Oxford Button-Down Shirt",
-        "Selvedge Slim-Fit Denim Jeans"
+        "Merino Crewneck Knit Sweater"
       ],
       "has_comparison": false,
       "has_bundle": false,
       "budget_violation": false,
       "unsupported_claims": 0,
-      "relevant": false,
+      "relevant": true,
       "assistant_preview": "**Warm winter clothing under \u20b95000**\n\n- Heavyweight Fleece Zip Hoodie \u2013 \u20b94,995  \n- Merino Crewneck Knit Sweater \u2013 \u20b92,990"
     },
     {
       "id": "ai_5",
-      "wall_ms": 7194.3,
+      "wall_ms": 7499.96,
       "modelUsed": "openai/gpt-oss-20b",
       "degradedFallback": false,
       "tool_success": true,
@@ -168,16 +164,14 @@
     },
     {
       "id": "ai_6",
-      "wall_ms": 8622.65,
+      "wall_ms": 5716.47,
       "modelUsed": "openai/gpt-oss-20b",
       "degradedFallback": false,
       "tool_success": true,
-      "recommended_count": 5,
+      "recommended_count": 3,
       "recommended_names": [
         "Apple MacBook Air M3 13-inch",
-        "Lenovo ThinkPad X1 Carbon Gen 11",
         "HP Spectre x360 14",
-        "Dell XPS 15 OLED",
         "ASUS ROG Zephyrus G14"
       ],
       "has_comparison": false,
@@ -185,21 +179,21 @@
       "budget_violation": false,
       "unsupported_claims": 0,
       "relevant": true,
-      "assistant_preview": "**Apple MacBook Air\u202fM3\u202f13\u2011inch**  \n- Price: \u20b9114,900  \n- Processor: Apple\u202fM3 (8\u2011core CPU)  \n- RAM: 16\u202fGB Unified Memory  \n- Storage: 512\u202fGB SSD  \n- GPU: 10\u2011core Apple GPU  \n- Battery: 52.6\u202fWh (up to 18\u202fhrs)  \n\n**Lenovo ThinkPad\u202fX1\u202fCarbon\u202fGe"
+      "assistant_preview": "I\u2019m sorry, but the catalog you provided does not contain a Lenovo ThinkPad\u202fX1\u202fCarbon\u202fGen\u202f11.  \nThe only laptop listed for comparison is the **Apple\u202fMacBook\u202fAir\u202fM3\u202f13\u2011inch**:\n\n| Feature | Apple\u202fMacBook\u202fAir\u202fM3\u202f13\u2011inch |\n|---------|-----------"
     },
     {
       "id": "ai_7",
-      "wall_ms": 9275.0,
+      "wall_ms": 8382.86,
       "modelUsed": "openai/gpt-oss-20b",
       "degradedFallback": false,
       "tool_success": true,
       "recommended_count": 6,
       "recommended_names": [
-        "JBL Tune 770NC",
-        "LG UltraGear 27-inch QHD Gaming Monitor",
-        "Sony WH-1000XM5 Wireless",
-        "Bose QuietComfort Ultra",
         "Sennheiser Momentum 4 Wireless",
+        "Sony WH-1000XM5 Wireless",
+        "JBL Tune 770NC",
+        "Bose QuietComfort Ultra",
+        "LG UltraGear 27-inch QHD Gaming Monitor",
         "Keychron Q1 Pro Mechanical Keyboard"
       ],
       "has_comparison": false,
@@ -207,12 +201,12 @@
       "budget_violation": false,
       "unsupported_claims": 0,
       "relevant": true,
-      "assistant_preview": "No combination of a headphone and an electronics item from the catalog fits within your \u20b935,000 budget.  \nThe closest bundle is the **Sennheiser Momentum\u202f4 Wireless (\u20b927,990) + Keychron Q1 Pro Mechanical Keyboard (\u20b918,499)**, totaling **\u20b946"
+      "assistant_preview": "No bundle of a headphone and an electronics item fits within \u20b935,000.  \nThe closest option is the Sennheiser Momentum\u202f4 Wireless (\u20b927,990) + Keychron Q1 Pro Mechanical Keyboard (\u20b918,499) = \u20b946,489."
     },
     {
       "id": "ai_8",
-      "wall_ms": 7274.05,
-      "modelUsed": "qwen/qwen3.8-27b",
+      "wall_ms": 6491.14,
+      "modelUsed": "openai/gpt-oss-20b",
       "degradedFallback": false,
       "tool_success": true,
       "recommended_count": 0,
@@ -222,7 +216,7 @@
       "budget_violation": false,
       "unsupported_claims": 0,
       "relevant": true,
-      "assistant_preview": "I cannot recommend an Apple MacBook under \u20b920,000 because no such product exists in the verified catalog. Apple MacBooks are significantly more expensive than this budget. Please check the store for other laptop brands or increase your budg"
+      "assistant_preview": "No Apple MacBook laptops are available within \u20b920,000. The closest verified option is not in stock."
     }
   ],
   "voice_records": [
@@ -231,8 +225,8 @@
       "trial": 1,
       "transcript": "Find wireless noise cancelling headphones under Rs. 25,000",
       "model": "whisper-large-v3-turbo",
-      "service_ms": 830,
-      "wall_ms": 873.9,
+      "service_ms": 512,
+      "wall_ms": 565.69,
       "status": 200
     },
     {
@@ -240,8 +234,8 @@
       "trial": 2,
       "transcript": "Find wireless noise cancelling headphones under Rs. 25,000",
       "model": "whisper-large-v3-turbo",
-      "service_ms": 566,
-      "wall_ms": 603.58,
+      "service_ms": 252,
+      "wall_ms": 282.4,
       "status": 200
     },
     {
@@ -249,8 +243,8 @@
       "trial": 1,
       "transcript": "Show me a lightweight laptop for software development.",
       "model": "whisper-large-v3-turbo",
-      "service_ms": 244,
-      "wall_ms": 271.78,
+      "service_ms": 475,
+      "wall_ms": 511.74,
       "status": 200
     },
     {
@@ -258,8 +252,8 @@
       "trial": 2,
       "transcript": "Show me a lightweight laptop for software development.",
       "model": "whisper-large-v3-turbo",
-      "service_ms": 469,
-      "wall_ms": 504.06,
+      "service_ms": 472,
+      "wall_ms": 511.11,
       "status": 200
     },
     {
@@ -267,8 +261,8 @@
       "trial": 1,
       "transcript": "Compare Apple iPhone 15 Pro and Samsung Galaxy S24 Ultra.",
       "model": "whisper-large-v3-turbo",
-      "service_ms": 580,
-      "wall_ms": 611.38,
+      "service_ms": 511,
+      "wall_ms": 545.04,
       "status": 200
     },
     {
@@ -276,8 +270,8 @@
       "trial": 2,
       "transcript": "Compare Apple iPhone 15 Pro and Samsung Galaxy S24 Ultra.",
       "model": "whisper-large-v3-turbo",
-      "service_ms": 543,
-      "wall_ms": 581.76,
+      "service_ms": 442,
+      "wall_ms": 467.16,
       "status": 200
     }
   ]

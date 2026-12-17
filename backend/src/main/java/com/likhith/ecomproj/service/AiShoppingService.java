@@ -155,6 +155,12 @@ public class AiShoppingService {
         List<ProductDetailDTO> verifiedProducts = toolSession != null
                 ? new ArrayList<>(toolSession.getProducts().values())
                 : List.of();
+        if (request.getMaxBudget() != null && request.getMaxBudget() > 0) {
+            BigDecimal budgetCap = BigDecimal.valueOf(request.getMaxBudget());
+            verifiedProducts = verifiedProducts.stream()
+                    .filter(p -> p.getPrice() == null || p.getPrice().compareTo(budgetCap) <= 0)
+                    .toList();
+        }
         List<Integer> productIds = verifiedProducts.stream().map(ProductDetailDTO::getId).toList();
 
         conversationService.appendTurn(conversation, request.getMessage().trim(), assistantText, productIds);

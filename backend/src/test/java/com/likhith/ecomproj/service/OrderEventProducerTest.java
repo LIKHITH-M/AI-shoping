@@ -76,4 +76,23 @@ class OrderEventProducerTest {
         // Should NOT throw an exception — graceful degradation
         assertDoesNotThrow(() -> orderEventProducer.publishOrderPlacedEvent(sampleEvent));
     }
+
+    @Test
+    void testPublishOrderPlacedEventSync_Success() {
+        when(kafkaTemplate.send(anyString(), anyString(), any(OrderPlacedEvent.class)))
+                .thenReturn(CompletableFuture.completedFuture(null));
+
+        assertDoesNotThrow(() -> orderEventProducer.publishOrderPlacedEventSync(sampleEvent));
+        verify(kafkaTemplate, times(1)).send("order-events", "order_456", sampleEvent);
+    }
+
+    @Test
+    void testPublishOrderPlacedEventSync_BrokerFailurePropagates() {
+        CompletableFuture failed = new CompletableFuture();
+        failed.completeExceptionally(new RuntimeException("Kafka broker unavailable"));
+        when(kafkaTemplate.send(anyString(), anyString(), any(OrderPlacedEvent.class)))
+                .thenReturn(failed);
+
+        assertThrows(IllegalStateException.class, () -> orderEventProducer.publishOrderPlacedEventSync(sampleEvent));
+    }
 }

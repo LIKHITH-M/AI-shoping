@@ -1,0 +1,140 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "status is 200 or 201": {
+                    "name": "status is 200 or 201",
+                    "path": "::status is 200 or 201",
+                    "id": "84a4ddb4484a5d859d169f8c46a575bf",
+                    "passes": 1411,
+                    "fails": 0
+                },
+                "hybrid search status is 200": {
+                    "name": "hybrid search status is 200",
+                    "path": "::hybrid search status is 200",
+                    "id": "bfc272f0e5aeae8560ffc013c963c3e7",
+                    "passes": 1411,
+                    "fails": 0
+                }
+            }
+    },
+    "metrics": {
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 2825,
+            "value": 0
+        },
+        "http_req_blocked": {
+            "avg": 0.05712481415929205,
+            "min": 0,
+            "med": 0,
+            "max": 17.0797,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "vus_max": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        },
+        "http_req_duration": {
+            "med": 256.6541,
+            "max": 1103.7921,
+            "p(90)": 357.19556,
+            "p(95)": 413.8817399999999,
+            "avg": 268.87150130973384,
+            "min": 5.8696
+        },
+        "data_sent": {
+            "count": 928963,
+            "rate": 58566.90469902442
+        },
+        "http_reqs": {
+            "count": 2825,
+            "rate": 178.10343982994368
+        },
+        "vus": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        },
+        "iteration_duration": {
+            "p(90)": 681.7377,
+            "p(95)": 755.2045499999999,
+            "avg": 538.466028844791,
+            "min": 50.0996,
+            "med": 513.7573,
+            "max": 1349.8229
+        },
+        "http_req_receiving": {
+            "avg": 0.3214979115044246,
+            "min": 0,
+            "med": 0.4876,
+            "max": 3.4139,
+            "p(90)": 0.6145599999999997,
+            "p(95)": 0.8734799999999971
+        },
+        "http_req_connecting": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.0316947610619469,
+            "min": 0,
+            "med": 0,
+            "max": 7.963
+        },
+        "iterations": {
+            "rate": 88.95715171683206,
+            "count": 1411
+        },
+        "checks": {
+            "passes": 2822,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_sending": {
+            "avg": 0.04660477876106193,
+            "min": 0,
+            "med": 0,
+            "max": 7.963,
+            "p(90)": 0,
+            "p(95)": 0.5122399999999999
+        },
+        "http_req_duration{expected_response:true}": {
+            "min": 5.8696,
+            "med": 256.6541,
+            "max": 1103.7921,
+            "p(90)": 357.19556,
+            "p(95)": 413.8817399999999,
+            "avg": 268.87150130973384
+        },
+        "data_received": {
+            "count": 18430855,
+            "rate": 1161981.8316838644
+        },
+        "http_req_tls_handshaking": {
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0
+        },
+        "http_req_waiting": {
+            "avg": 268.5033986194687,
+            "min": 5.8696,
+            "med": 256.289,
+            "max": 1103.7921,
+            "p(90)": 356.97672,
+            "p(95)": 412.8790399999999
+        }
+    },
+    "setup_data": {
+        "productId": 12,
+        "token": "eyJhbGciOiJIUzM4NCJ9.eyJyb2xlIjoiVVNFUiIsInN1YiI6Ims2dXNlcl8xNzk3NTM3NjY2MDgyIiwiaWF0IjoxNzk3NTM3NjY2LCJleHAiOjE3OTc1NzM2NjZ9.g06YGidioXvKkjAQkPk6XdhPFjiaOvCHhvePI5emp3ov4tRoIqGoVKRPRee9Ktel",
+        "email": "k6user_1797537666082@example.com",
+        "price": 34900
+    }
+}

@@ -1,0 +1,225 @@
+{
+  "mode": "with_redis",
+  "cold_vs_warm": {
+    "GET /api/products": {
+      "cold_avg_ms": 34.757,
+      "cold_trials_ms": [
+        27.104,
+        47.53,
+        29.638
+      ],
+      "warm_avg_ms": 25.182,
+      "warm_trials_ms": [
+        25.196,
+        25.01,
+        25.342
+      ],
+      "reduction_pct": 27.55,
+      "cold_db_scans_per_req": 19.67,
+      "warm_db_scans_per_50reqs": 0
+    },
+    "GET /api/product/{id}": {
+      "cold_avg_ms": 23.79,
+      "cold_trials_ms": [
+        38.308,
+        13.052,
+        20.009
+      ],
+      "warm_avg_ms": 26.201,
+      "warm_trials_ms": [
+        26.799,
+        25.561,
+        26.245
+      ],
+      "reduction_pct": -10.14,
+      "cold_db_scans_per_req": 1.33,
+      "warm_db_scans_per_50reqs": 20.67
+    },
+    "GET /api/preferences/me": {
+      "cold_avg_ms": 39.472,
+      "cold_trials_ms": [
+        45.087,
+        37.297,
+        36.031
+      ],
+      "warm_avg_ms": 25.956,
+      "warm_trials_ms": [
+        28.461,
+        24.918,
+        24.488
+      ],
+      "reduction_pct": 34.24,
+      "cold_db_scans_per_req": 31,
+      "warm_db_scans_per_50reqs": 26.33
+    },
+    "GET /api/products/trending": {
+      "cold_avg_ms": 61.124,
+      "cold_trials_ms": [
+        58.494,
+        52.436,
+        72.442
+      ],
+      "warm_avg_ms": 25.603,
+      "warm_trials_ms": [
+        24.277,
+        28.158,
+        24.373
+      ],
+      "reduction_pct": 58.11,
+      "cold_db_scans_per_req": 25.67,
+      "warm_db_scans_per_50reqs": 23.33
+    }
+  },
+  "k6_runs": [
+    {
+      "run": 1,
+      "http_reqs": 21208,
+      "rps": 1368.82,
+      "http_req_failed_rate": 0,
+      "overall_duration_ms": {
+        "avg": 6.873,
+        "med": 6.539,
+        "p(95)": 11.648,
+        "p(99)": 16.554
+      },
+      "endpoints": {
+        "ep_products_listing_ms": {
+          "avg": 4.331,
+          "med": 4.038,
+          "p(95)": 7.18,
+          "p(99)": 10.166
+        },
+        "ep_product_detail_ms": {
+          "avg": 9.205,
+          "med": 8.728,
+          "p(95)": 14.252,
+          "p(99)": 19.976
+        },
+        "ep_customer_profile_ms": {
+          "avg": 6.623,
+          "med": 6.283,
+          "p(95)": 11.003,
+          "p(99)": 15.312
+        },
+        "ep_products_trending_ms": {
+          "avg": 7.251,
+          "med": 6.863,
+          "p(95)": 11.352,
+          "p(99)": 15.663
+        }
+      },
+      "pg_delta": {
+        "seq_scan": 10629,
+        "idx_scan": 5322,
+        "total_table_scans": 15951,
+        "xact_commit": 15965,
+        "tup_fetched": 6386
+      },
+      "redis_delta": {
+        "hits": 15884,
+        "misses": 20,
+        "hit_rate_pct": 99.87
+      }
+    },
+    {
+      "run": 2,
+      "http_reqs": 33796,
+      "rps": 2180.83,
+      "http_req_failed_rate": 0,
+      "overall_duration_ms": {
+        "avg": 4.33,
+        "med": 4.289,
+        "p(95)": 6.441,
+        "p(99)": 8.617
+      },
+      "endpoints": {
+        "ep_products_listing_ms": {
+          "avg": 2.926,
+          "med": 2.776,
+          "p(95)": 4.175,
+          "p(99)": 6.966
+        },
+        "ep_product_detail_ms": {
+          "avg": 5.603,
+          "med": 5.423,
+          "p(95)": 7.513,
+          "p(99)": 10.06
+        },
+        "ep_customer_profile_ms": {
+          "avg": 4.091,
+          "med": 3.89,
+          "p(95)": 5.457,
+          "p(99)": 7.841
+        },
+        "ep_products_trending_ms": {
+          "avg": 4.647,
+          "med": 4.451,
+          "p(95)": 6.106,
+          "p(99)": 7.896
+        }
+      },
+      "pg_delta": {
+        "seq_scan": 16730,
+        "idx_scan": 8383,
+        "total_table_scans": 25113,
+        "xact_commit": 24878,
+        "tup_fetched": 9372
+      },
+      "redis_delta": {
+        "hits": 25325,
+        "misses": 20,
+        "hit_rate_pct": 99.92
+      }
+    },
+    {
+      "run": 3,
+      "http_reqs": 33812,
+      "rps": 2180.92,
+      "http_req_failed_rate": 0,
+      "overall_duration_ms": {
+        "avg": 4.318,
+        "med": 4.296,
+        "p(95)": 6.339,
+        "p(99)": 8.648
+      },
+      "endpoints": {
+        "ep_products_listing_ms": {
+          "avg": 2.897,
+          "med": 2.772,
+          "p(95)": 4.038,
+          "p(99)": 6.473
+        },
+        "ep_product_detail_ms": {
+          "avg": 5.598,
+          "med": 5.429,
+          "p(95)": 7.5,
+          "p(99)": 10.087
+        },
+        "ep_customer_profile_ms": {
+          "avg": 4.036,
+          "med": 3.883,
+          "p(95)": 5.241,
+          "p(99)": 6.92
+        },
+        "ep_products_trending_ms": {
+          "avg": 4.685,
+          "med": 4.464,
+          "p(95)": 6.114,
+          "p(99)": 8.976
+        }
+      },
+      "pg_delta": {
+        "seq_scan": 17007,
+        "idx_scan": 8509,
+        "total_table_scans": 25516,
+        "xact_commit": 25712,
+        "tup_fetched": 9284
+      },
+      "redis_delta": {
+        "hits": 25337,
+        "misses": 20,
+        "hit_rate_pct": 99.92
+      }
+    }
+  ]
+}

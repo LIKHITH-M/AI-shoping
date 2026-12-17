@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
  * Sliding-window trending products aggregator (24-hour rolling window) backed by Redis caching
@@ -83,7 +84,7 @@ public class TrendingService {
                         catalogDocumentService != null && catalogDocumentService.isEnabled()
                                 ? catalogDocumentService.findByProductId(p.getId()).orElse(null)
                                 : null))
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
 
         if (redisTemplate != null && !result.isEmpty()) {
             try {

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Transactional Outbox Publisher.
@@ -61,7 +62,7 @@ public class OutboxPublisher {
                 if ("ORDER_PLACED".equals(event.getEventType())) {
                     OrderPlacedEvent orderEvent = objectMapper.readValue(
                             event.getPayload(), OrderPlacedEvent.class);
-                    orderEventProducer.publishOrderPlacedEvent(orderEvent);
+                    orderEventProducer.publishOrderPlacedEventSync(orderEvent);
                 } else if (event.getEventType() != null && event.getEventType().startsWith("PRODUCT_")
                         || "INVENTORY_UPDATED".equals(event.getEventType())) {
                     CatalogEvent catalogEvent = objectMapper.readValue(event.getPayload(), CatalogEvent.class);
@@ -69,7 +70,8 @@ public class OutboxPublisher {
                         catalogEvent.setEventId(event.getEventId());
                     }
                     if (genericKafkaTemplate != null) {
-                        genericKafkaTemplate.send("catalog-events", event.getAggregateId(), catalogEvent);
+                        genericKafkaTemplate.send("catalog-events", event.getAggregateId(), catalogEvent)
+                                .get(5, TimeUnit.SECONDS);
                     }
                 }
 

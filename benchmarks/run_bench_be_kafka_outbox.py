@@ -385,7 +385,7 @@ def bench_e_outbox_reliability(conn, email, tok, pid):
             "/opt/kafka/bin/kafka-console-consumer.sh",
             "--bootstrap-server", "localhost:9092",
             "--topic", "order-events.DLT",
-            "--from-beginning", "--timeout-ms", "3000"
+            "--from-beginning", "--timeout-ms", "8000"
         ], check=False).stdout
         dlt_messages = len([l for l in cons.splitlines() if l.strip()])
     results["failed_event_dlt"] = {

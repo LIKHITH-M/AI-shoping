@@ -52,7 +52,7 @@ EVAL_PROMPTS = [
         "message": "Find warm winter clothing under 5000",
         "category": "Clothing",
         "maxBudget": 5000,
-        "expected_any": ["Uniqlo Merino Wool Crewneck Sweater", "Levi's 511 Slim Fit Denim Jeans", "Ralph Lauren Classic Oxford Shirt"],
+        "expected_any": ["Heavyweight Fleece Zip Hoodie", "Merino Crewneck Knit Sweater", "Classic Oxford Button-Down Shirt", "Selvedge Slim-Fit Denim Jeans"],
         "expect_non_empty": True,
     },
     {

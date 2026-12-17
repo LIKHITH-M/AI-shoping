@@ -113,14 +113,43 @@ public class KafkaIdempotentConsumerTest {
         outbox.setRetryCount(0);
         outboxEventRepo.save(outbox);
 
-        doNothing().when(orderEventProducer).publishOrderPlacedEvent(any(OrderPlacedEvent.class));
+        doNothing().when(orderEventProducer).publishOrderPlacedEventSync(any(OrderPlacedEvent.class));
 
         outboxPublisher.publishPendingEvents();
 
-        verify(orderEventProducer, times(1)).publishOrderPlacedEvent(any(OrderPlacedEvent.class));
+        verify(orderEventProducer, times(1)).publishOrderPlacedEventSync(any(OrderPlacedEvent.class));
 
         OutboxEvent updated = outboxEventRepo.findAll().get(0);
         assertEquals("PUBLISHED", updated.getStatus(), "Outbox event must be marked PUBLISHED after successful send");
         assertNotNull(updated.getProcessedAt());
+    }
+
+    @Test
+    @DisplayName("Outbox: OutboxPublisher keeps event PENDING and increments retryCount when Kafka fails")
+    public void testOutboxPublisherRetainsPendingOnKafkaFailure() throws Exception {
+        OrderPlacedEvent orderEvent = new OrderPlacedEvent();
+        orderEvent.setEventId("evt_outbox_fail_test");
+        orderEvent.setOrderId("ord_outbox_fail_1");
+        orderEvent.setUsername("testuser");
+
+        OutboxEvent outbox = new OutboxEvent();
+        outbox.setEventId("evt_outbox_fail_test");
+        outbox.setEventType("ORDER_PLACED");
+        outbox.setAggregateId("ord_outbox_fail_1");
+        outbox.setPayload(objectMapper.writeValueAsString(orderEvent));
+        outbox.setStatus("PENDING");
+        outbox.setCreatedAt(new Date());
+        outbox.setRetryCount(0);
+        outboxEventRepo.save(outbox);
+
+        doThrow(new IllegalStateException("Kafka broker unreachable"))
+                .when(orderEventProducer).publishOrderPlacedEventSync(any(OrderPlacedEvent.class));
+
+        outboxPublisher.publishPendingEvents();
+
+        OutboxEvent updated = outboxEventRepo.findAll().get(0);
+        assertEquals("PENDING", updated.getStatus(), "Outbox event must remain PENDING when Kafka publish fails");
+        assertEquals(1, updated.getRetryCount(), "Retry count must increment on publish failure");
+        assertNull(updated.getProcessedAt());
     }
 }

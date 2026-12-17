@@ -16,8 +16,12 @@ def load_json(path: Path):
 
 
 def fmt_delta(base, curr, lower_is_better=True):
-    if base is None or curr is None or base == 0:
+    if base is None or curr is None:
         return "N/A"
+    if base == 0:
+        if curr == 0:
+            return "0.00% (SAME)"
+        return "N/A (from 0)"
     pct = ((curr - base) / base) * 100.0
     sign = "+" if pct > 0 else ""
     good = (pct < 0) if lower_is_better else (pct > 0)
@@ -54,7 +58,10 @@ def extract_metrics(root: Path):
         m["outage_lost_events"] = be["bench_e"]["kafka_outage_recovery"]["lost_events"]
 
     bec = load_json(root / "bench_be" / "bench_be_clean_summary.json")
-    if bec:
+    if be and be.get("bench_b", {}).get("direct_kafka_200_events", {}).get("events_consumed", 0) > 0:
+        m["kafka_200burst_eps"] = be["bench_b"]["direct_kafka_200_events"]["consume_throughput_eps"]
+        m["kafka_dup_side_effects"] = be["bench_e"]["duplicate_event_delivery"]["duplicate_side_effects"]
+    elif bec:
         m["kafka_200burst_eps"] = statistics.mean(x["throughput_eps"] for x in bec["valid_200_event_burst_3runs"])
         m["kafka_dup_side_effects"] = bec["duplicate_event_delivery"]["duplicate_side_effects"]
 
@@ -84,6 +91,8 @@ def extract_metrics(root: Path):
         m["ai_chat_avg_ms"] = g["chat_latency_ms"]["avg"]
         m["ai_chat_p95_ms"] = g["chat_latency_ms"]["p95"]
         m["ai_voice_stt_avg_ms"] = g["voice_stt_latency_ms"]["avg"]
+        m["ai_budget_violation_pct"] = g["quality_rates"]["budget_violation_rate"] * 100.0
+        m["ai_relevance_pct"] = g["quality_rates"]["recommendation_relevance_rate"] * 100.0
         m["ai_unsupported_claims"] = g["quality_rates"]["unsupported_claim_rate"]
 
     h = load_json(root / "bench_h" / "bench_h_summary.json")
@@ -123,6 +132,8 @@ def main():
         ("50-Thread Overselling Incidents", "conc50_oversells", "", True),
         ("AI Chat Avg Latency", "ai_chat_avg_ms", " ms", True),
         ("AI Voice STT Avg Latency", "ai_voice_stt_avg_ms", " ms", True),
+        ("AI Budget Violation Rate", "ai_budget_violation_pct", "%", True),
+        ("AI Recommendation Relevance", "ai_relevance_pct", "%", False),
         ("Load 10 VUs Throughput", "load_10vu_rps", " RPS", False),
         ("Load 50 VUs Throughput", "load_50vu_rps", " RPS", False),
         ("Load 100 VUs Throughput", "load_100vu_rps", " RPS", False),
