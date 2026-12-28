@@ -72,6 +72,7 @@ public class ProductService {
         return repo.findById(id).orElse(null);
     }
 
+    @Cacheable(value = "product_detail", key = "#id")
     public ProductDetailDTO getProductDetail(int id) {
         Product product = getProduct(id);
         if (product == null) {
@@ -177,7 +178,8 @@ public class ProductService {
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = "products", key = "'all'"),
-            @CacheEvict(value = "product", key = "#id")
+            @CacheEvict(value = "product", key = "#id"),
+            @CacheEvict(value = "product_detail", key = "#id")
     })
     public Product updateProduct(int id, Product product, MultipartFile imageFile) throws IOException {
         return updateProduct(id, product, imageFile, null, null);
@@ -186,7 +188,8 @@ public class ProductService {
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = "products", key = "'all'"),
-            @CacheEvict(value = "product", key = "#id")
+            @CacheEvict(value = "product", key = "#id"),
+            @CacheEvict(value = "product_detail", key = "#id")
     })
     public Product updateProduct(int id, ProductPayloadDTO payload, MultipartFile imageFile) throws IOException {
         return updateProduct(id, payload.toProductEntity(), imageFile, payload.getAttributes(), payload.getMetadata());
@@ -280,7 +283,9 @@ public class ProductService {
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = "products", key = "'all'"),
-            @CacheEvict(value = "product", key = "#id")
+            @CacheEvict(value = "product", key = "#id"),
+            @CacheEvict(value = "product_detail", key = "#id"),
+            @CacheEvict(value = "product_fbt", key = "#id")
     })
     public void deleteProduct(int id) {
         List<String> keysToDelete = new ArrayList<>();
@@ -389,7 +394,11 @@ public class ProductService {
      * @throws org.springframework.orm.ObjectOptimisticLockingFailureException if a concurrent update occurs
      */
     @org.springframework.transaction.annotation.Transactional
-    @CacheEvict(value = "products", key = "'all'")
+    @Caching(evict = {
+            @CacheEvict(value = "products", key = "'all'"),
+            @CacheEvict(value = "product", key = "#productId"),
+            @CacheEvict(value = "product_detail", key = "#productId")
+    })
     public Product decrementStockWithOptimisticLocking(int productId, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity to decrement must be greater than 0. Received: " + quantity);

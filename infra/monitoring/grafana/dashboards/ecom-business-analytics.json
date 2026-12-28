@@ -1,0 +1,67 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "title": "Category Engagement & Avg Order Value (Spark ETL)",
+      "type": "barchart",
+      "datasource": { "type": "postgres", "uid": "postgres-ecom" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT category, interaction_score, event_count, unique_customers, avg_order_value FROM analytics_category_stats ORDER BY interaction_score DESC;",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Top Trending Products Score (Spark 24h Snapshot)",
+      "type": "table",
+      "datasource": { "type": "postgres", "uid": "postgres-ecom" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT s.rank_position AS rank, p.name AS product, p.category, p.price, s.popularity_score, s.updated_at FROM analytics_trending_snapshot s JOIN product p ON p.id = s.product_id ORDER BY s.rank_position ASC;",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Top Co-Purchased Bundles (FP-Growth / Co-Occurrence)",
+      "type": "table",
+      "datasource": { "type": "postgres", "uid": "postgres-ecom" },
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 9 },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT p1.name AS bought_product, p2.name AS recommended_product, r.confidence, r.support, r.lift, r.source FROM analytics_product_pairs r JOIN product p1 ON p1.id = r.product_id JOIN product p2 ON p2.id = r.recommended_product_id ORDER BY r.confidence DESC, r.lift DESC LIMIT 20;",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Live Orders & Revenue Summary (PostgreSQL)",
+      "type": "stat",
+      "datasource": { "type": "postgres", "uid": "postgres-ecom" },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 9 },
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_amount), 0) AS total_revenue FROM orders;",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "title": "E-Commerce Business & Spark Analytics",
+  "uid": "ecom-business-analytics",
+  "version": 1
+}

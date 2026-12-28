@@ -131,13 +131,6 @@
             </exclusions>
         </dependency>
 
-        <!-- MySQL Driver -->
-        <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-
         <!-- Razorpay Payment Gateway -->
         <dependency>
             <groupId>com.razorpay</groupId>

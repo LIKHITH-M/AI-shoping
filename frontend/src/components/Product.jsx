@@ -10,6 +10,8 @@ const Product = () => {
     useContext(AppContext);
   const [product, setProduct] = useState(null);
   const [imageUrl, setImageUrl] = useState("");
+  const [recommendations, setRecommendations] = useState([]);
+  const [recSource, setRecSource] = useState("");
   const navigate = useNavigate();
   const isAdmin = localStorage.getItem("role") === "ADMIN";
 
@@ -43,7 +45,18 @@ const Product = () => {
       setImageUrl(URL.createObjectURL(response.data));
     };
 
+    const fetchRecommendations = async () => {
+      try {
+        const res = await API.get(`/product/${id}/frequently-bought-together?limit=4`);
+        setRecommendations(res.data?.items || []);
+        setRecSource(res.data?.source || "");
+      } catch {
+        setRecommendations([]);
+      }
+    };
+
     fetchProduct();
+    fetchRecommendations();
   }, [id]);
 
   const deleteProduct = async () => {
@@ -193,6 +206,55 @@ const Product = () => {
           )}
         </div>
       </div>
+
+      {recommendations.length > 0 && (
+        <div className="container mt-4 mb-5">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <h4 className="mb-0">Frequently Bought Together</h4>
+            {recSource && (
+              <span className="badge bg-secondary text-uppercase" style={{ fontSize: "0.7rem" }}>
+                {recSource}
+              </span>
+            )}
+          </div>
+          <div className="row g-3">
+            {recommendations.map((rec) => (
+              <div className="col-6 col-md-3" key={rec.id}>
+                <div className="card h-100 shadow-sm">
+                  <div className="card-body d-flex flex-column justify-content-between">
+                    <div>
+                      <small className="text-muted">{rec.category}</small>
+                      <h6
+                        className="card-title mt-1"
+                        style={{ cursor: "pointer" }}
+                        onClick={() => navigate(`/product/${rec.id}`)}
+                      >
+                        {rec.name}
+                      </h6>
+                      <p className="fw-bold mb-2">{"₹" + rec.price}</p>
+                    </div>
+                    <div className="d-flex gap-2">
+                      <button
+                        className="btn btn-outline-primary btn-sm flex-grow-1"
+                        onClick={() => navigate(`/product/${rec.id}`)}
+                      >
+                        View
+                      </button>
+                      <button
+                        className="btn btn-primary btn-sm"
+                        onClick={() => addToCart(rec)}
+                        disabled={!rec.available}
+                      >
+                        Add
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </>
   );
 };

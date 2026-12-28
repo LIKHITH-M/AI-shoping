@@ -55,12 +55,12 @@ class CheckoutConcurrencyAndSecurityTest {
 
     @BeforeEach
     void setUp() {
-        cartItemRepo.deleteAll();
-        outboxEventRepo.deleteAll();
-        orderRepo.deleteAll();
-        stockReservationRepo.deleteAll();
-        processedEventRepo.deleteAll();
-        productRepo.deleteAll();
+        cartItemRepo.deleteAllInBatch();
+        outboxEventRepo.deleteAllInBatch();
+        orderRepo.deleteAllInBatch();
+        stockReservationRepo.deleteAllInBatch();
+        processedEventRepo.deleteAllInBatch();
+        productRepo.deleteAllInBatch();
 
         limitedProduct = new Product();
         limitedProduct.setName("Limited Edition Mechanical Keyboard");

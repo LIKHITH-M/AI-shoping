@@ -74,8 +74,11 @@ public class RedisConfig implements CachingConfigurer {
                 .disableCachingNullValues();
 
         Map<String, RedisCacheConfiguration> perCacheTtls = new HashMap<>();
-        perCacheTtls.put("products", defaultConfig.entryTtl(Duration.ofMinutes(10)));
-        perCacheTtls.put("product",  defaultConfig.entryTtl(Duration.ofMinutes(30)));
+        perCacheTtls.put("products",       defaultConfig.entryTtl(Duration.ofMinutes(10)));
+        perCacheTtls.put("product",        defaultConfig.entryTtl(Duration.ofMinutes(30)));
+        perCacheTtls.put("product_detail", defaultConfig.entryTtl(Duration.ofMinutes(30)));
+        perCacheTtls.put("product_fbt",    defaultConfig.entryTtl(Duration.ofMinutes(15)));
+        perCacheTtls.put("user_auth",      defaultConfig.entryTtl(Duration.ofMinutes(5)));
 
         return RedisCacheManager.builder(redisConnectionFactory)
                 .cacheDefaults(defaultConfig)

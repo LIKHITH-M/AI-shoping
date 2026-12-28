@@ -109,7 +109,10 @@ services:
     restart: unless-stopped
 
   spark:
-    image: apache/spark:3.5.3-python3
+    build:
+      context: ./analytics
+      dockerfile: Dockerfile
+    image: ecom-spark:3.5.3-python3
     container_name: ecom-spark
     profiles: ["analytics"]
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
@@ -117,6 +120,7 @@ services:
       SPARK_MASTER_HOST: spark
       SPARK_MASTER_PORT: 7077
       SPARK_MASTER_WEBUI_PORT: 8080
+      PG_ANALYTICS_DSN: postgresql://${SPRING_DATASOURCE_USERNAME:-ecom_user}:${SPRING_DATASOURCE_PASSWORD:-ecom_dev_pass}@postgres:5432/${POSTGRES_DB:-ecom_proj}
     ports:
       - "7077:7077"
       - "8085:8080"
@@ -147,6 +151,9 @@ services:
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+      - POSTGRES_DB=${POSTGRES_DB:-ecom_proj}
+      - POSTGRES_USER=${SPRING_DATASOURCE_USERNAME:-ecom_user}
+      - POSTGRES_PASSWORD=${SPRING_DATASOURCE_PASSWORD:-ecom_dev_pass}
     volumes:
       - ./infra/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./infra/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro

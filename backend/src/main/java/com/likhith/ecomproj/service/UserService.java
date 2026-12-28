@@ -5,6 +5,8 @@ import com.likhith.ecomproj.model.User;
 import com.likhith.ecomproj.repo.UserRepo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +20,9 @@ public class UserService {
     @Autowired
     private UserRepo userRepo;
 
+    @Autowired(required = false)
+    private CacheManager cacheManager;
+
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
     /**
@@ -30,7 +35,9 @@ public class UserService {
         // Admin accounts must be created through a separate, protected mechanism.
         user.setRole("USER");
         log.info("Registering new user: {}", user.getUsername());
-        return userRepo.save(user);
+        User saved = userRepo.save(user);
+        evictUserAuthCache(saved.getUsername());
+        return saved;
     }
 
     public User findByUsername(String username) {
@@ -55,7 +62,21 @@ public class UserService {
     }
 
     public void deleteUser(int id) {
+        userRepo.findById(id).ifPresent(u -> evictUserAuthCache(u.getUsername()));
         userRepo.deleteById(id);
+    }
+
+    private void evictUserAuthCache(String username) {
+        if (cacheManager == null || username == null) {
+            return;
+        }
+        try {
+            Cache cache = cacheManager.getCache("user_auth");
+            if (cache != null) {
+                cache.evict(username);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     public static UserResponseDTO toDTO(User user) {

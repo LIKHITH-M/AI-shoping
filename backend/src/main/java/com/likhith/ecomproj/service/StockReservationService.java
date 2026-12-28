@@ -13,8 +13,11 @@ import org.springframework.cache.CacheManager;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -166,12 +169,14 @@ public class StockReservationService {
             return;
         }
         List<StockReservation> active = stockReservationRepo.findByOrderIdAndStatus(orderId.trim(), StockReservationStatus.ACTIVE);
+        List<Integer> touchedIds = new ArrayList<>();
         for (StockReservation res : active) {
             productRepo.incrementStockAtomically(res.getProductId(), res.getQuantity());
             res.setStatus(StockReservationStatus.RELEASED);
             stockReservationRepo.save(res);
-            evictProductCaches(res.getProductId());
+            touchedIds.add(res.getProductId());
         }
+        schedulePostCommitEviction(touchedIds);
     }
 
     /**
@@ -190,11 +195,30 @@ public class StockReservationService {
     }
 
     private void expireReservationsForOrder(List<StockReservation> reservations) {
+        List<Integer> touchedIds = new ArrayList<>();
         for (StockReservation res : reservations) {
             productRepo.incrementStockAtomically(res.getProductId(), res.getQuantity());
             res.setStatus(StockReservationStatus.EXPIRED);
             stockReservationRepo.save(res);
-            evictProductCaches(res.getProductId());
+            touchedIds.add(res.getProductId());
+        }
+        schedulePostCommitEviction(touchedIds);
+    }
+
+    private void schedulePostCommitEviction(List<Integer> productIds) {
+        if (productIds.isEmpty()) {
+            return;
+        }
+        List<Integer> copy = List.copyOf(productIds);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    copy.forEach(StockReservationService.this::evictProductCaches);
+                }
+            });
+        } else {
+            copy.forEach(this::evictProductCaches);
         }
     }
 
@@ -210,6 +234,10 @@ public class StockReservationService {
             Cache productCache = cacheManager.getCache("product");
             if (productCache != null) {
                 productCache.evict(productId);
+            }
+            Cache detailCache = cacheManager.getCache("product_detail");
+            if (detailCache != null) {
+                detailCache.evict(productId);
             }
         } catch (Exception e) {
             log.warn("Non-fatal cache eviction failure for product {}: {}", productId, e.getMessage());

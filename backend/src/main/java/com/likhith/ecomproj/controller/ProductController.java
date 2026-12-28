@@ -1,9 +1,11 @@
 package com.likhith.ecomproj.controller;
 
+import com.likhith.ecomproj.dto.FrequentlyBoughtTogetherDTO;
 import com.likhith.ecomproj.dto.ProductDetailDTO;
 import com.likhith.ecomproj.dto.ProductPayloadDTO;
 import com.likhith.ecomproj.dto.ProductSummaryDTO;
 import com.likhith.ecomproj.model.Product;
+import com.likhith.ecomproj.service.AnalyticsRecommendationService;
 import com.likhith.ecomproj.service.MediaStorageService;
 import com.likhith.ecomproj.service.ProductService;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +37,9 @@ public class ProductController {
     @Autowired
     private ProductService service;
 
+    @Autowired(required = false)
+    private AnalyticsRecommendationService recommendationService;
+
     /**
      * Get products catalog using lightweight DTO (no BLOB image data).
      * If page or size is specified, returns a Page<ProductSummaryDTO>.
@@ -64,6 +69,16 @@ public class ProductController {
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
+    }
+
+    @GetMapping("/product/{id}/frequently-bought-together")
+    public ResponseEntity<FrequentlyBoughtTogetherDTO> getFrequentlyBoughtTogether(
+            @PathVariable int id,
+            @RequestParam(defaultValue = "4") int limit) {
+        if (recommendationService == null) {
+            return new ResponseEntity<>(new FrequentlyBoughtTogetherDTO(id, "unavailable", List.of()), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(recommendationService.getFrequentlyBoughtTogether(id, limit), HttpStatus.OK);
     }
 
     @PostMapping("/product")
