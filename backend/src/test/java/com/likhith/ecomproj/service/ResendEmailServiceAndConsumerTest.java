@@ -4,10 +4,14 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.likhith.ecomproj.model.OrderPlacedEvent;
+import com.likhith.ecomproj.model.ProcessedEvent;
+import com.likhith.ecomproj.repo.ProcessedEventRepo;
+import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
@@ -21,12 +25,14 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class ResendEmailServiceAndConsumerTest {
 
     private HttpServer server;
     private final AtomicInteger statusToReturn = new AtomicInteger(200);
     private final List<String> capturedBodies = new CopyOnWriteArrayList<>();
+    private final List<Headers> capturedHeaders = new CopyOnWriteArrayList<>();
 
     private ListAppender<ILoggingEvent> resendLogs;
     private ListAppender<ILoggingEvent> consumerLogs;
@@ -34,8 +40,12 @@ class ResendEmailServiceAndConsumerTest {
     @BeforeEach
     void setUp() throws IOException {
         capturedBodies.clear();
+        capturedHeaders.clear();
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/emails", exchange -> {
+            Headers reqHeaders = new Headers();
+            reqHeaders.putAll(exchange.getRequestHeaders());
+            capturedHeaders.add(reqHeaders);
             byte[] bodyBytes = exchange.getRequestBody().readAllBytes();
             capturedBodies.add(new String(bodyBytes, StandardCharsets.UTF_8));
             int code = statusToReturn.get();
@@ -94,6 +104,7 @@ class ResendEmailServiceAndConsumerTest {
 
         assertEquals(1, capturedBodies.size());
         assertTrue(capturedBodies.get(0).contains("\"to\":[\"customer@example.com\"]"));
+        assertEquals("order-email-evt-ORD-FAKE-201", capturedHeaders.get(0).getFirst("Idempotency-Key"));
 
         List<String> allLogs = collectFormattedLogs();
         assertTrue(allLogs.stream().anyMatch(m -> m.toLowerCase().contains("accepted")),
@@ -115,6 +126,51 @@ class ResendEmailServiceAndConsumerTest {
         assertTrue(allLogs.stream().noneMatch(m -> m.toLowerCase().contains("accepted") || m.toLowerCase().contains("successfully")));
     }
 
+    @Test
+    void duplicateOrderPlacedEvent_skipsSecondEmailWhenAlreadyRecorded() throws Exception {
+        statusToReturn.set(201);
+        ProcessedEventRepo mockRepo = mock(ProcessedEventRepo.class);
+        when(mockRepo.existsByEventIdAndEventType("evt-ORD-DUP-1", EmailNotificationConsumer.EMAIL_EVENT_TYPE))
+                .thenReturn(false)
+                .thenReturn(true);
+
+        EmailNotificationConsumer consumer = createConsumerWithMockEndpoint(mockRepo);
+        OrderPlacedEvent order = fakeOrder("ORD-DUP-1", "customer@example.com", "3499.00");
+
+        consumer.handleOrderPlacedEvent(order);
+        consumer.handleOrderPlacedEvent(order);
+
+        assertEquals(1, capturedBodies.size(), "Duplicate Kafka delivery must NOT send a second email");
+        ArgumentCaptor<ProcessedEvent> captor = ArgumentCaptor.forClass(ProcessedEvent.class);
+        verify(mockRepo, times(1)).save(captor.capture());
+        assertEquals("evt-ORD-DUP-1", captor.getValue().getEventId());
+        assertEquals(EmailNotificationConsumer.EMAIL_EVENT_TYPE, captor.getValue().getEventType());
+        assertEquals("ORD-DUP-1", captor.getValue().getAggregateId());
+    }
+
+    @Test
+    void resendFailure_doesNotRecordMarkerAndRetriesWithSameIdempotencyKey() throws Exception {
+        statusToReturn.set(403);
+        ProcessedEventRepo mockRepo = mock(ProcessedEventRepo.class);
+        when(mockRepo.existsByEventIdAndEventType("evt-ORD-RETRY-1", EmailNotificationConsumer.EMAIL_EVENT_TYPE))
+                .thenReturn(false);
+
+        EmailNotificationConsumer consumer = createConsumerWithMockEndpoint(mockRepo);
+        OrderPlacedEvent order = fakeOrder("ORD-RETRY-1", "customer@example.com", "1500.00");
+
+        // 1st attempt rejected -> marker must not be saved
+        consumer.handleOrderPlacedEvent(order);
+        verify(mockRepo, never()).save(any());
+
+        // 2nd attempt accepted -> uses exact same Idempotency-Key header and records marker
+        statusToReturn.set(201);
+        consumer.handleOrderPlacedEvent(order);
+        verify(mockRepo, times(1)).save(any());
+        assertEquals(2, capturedHeaders.size());
+        assertEquals("order-email-evt-ORD-RETRY-1", capturedHeaders.get(0).getFirst("Idempotency-Key"));
+        assertEquals("order-email-evt-ORD-RETRY-1", capturedHeaders.get(1).getFirst("Idempotency-Key"));
+    }
+
     private OrderPlacedEvent fakeOrder(String orderId, String email, String total) {
         OrderPlacedEvent event = new OrderPlacedEvent();
         event.setEventId("evt-" + orderId);
@@ -128,6 +184,10 @@ class ResendEmailServiceAndConsumerTest {
     }
 
     private EmailNotificationConsumer createConsumerWithMockEndpoint() throws Exception {
+        return createConsumerWithMockEndpoint(null);
+    }
+
+    private EmailNotificationConsumer createConsumerWithMockEndpoint(ProcessedEventRepo processedEventRepo) throws Exception {
         String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/emails";
         ResendEmailService service = new ResendEmailService(
                 HttpClient.newHttpClient(),
@@ -139,6 +199,11 @@ class ResendEmailServiceAndConsumerTest {
         Field f = EmailNotificationConsumer.class.getDeclaredField("resendEmailService");
         f.setAccessible(true);
         f.set(consumer, service);
+        if (processedEventRepo != null) {
+            Field repoField = EmailNotificationConsumer.class.getDeclaredField("processedEventRepo");
+            repoField.setAccessible(true);
+            repoField.set(consumer, processedEventRepo);
+        }
         return consumer;
     }
 

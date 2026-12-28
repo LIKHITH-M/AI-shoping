@@ -55,6 +55,14 @@ public class ResendEmailService {
      * @return true if Resend accepted the send request (HTTP 200/201), false otherwise.
      */
     public boolean sendEmail(String to, String subject, String htmlBody) {
+        return sendEmail(to, subject, htmlBody, null);
+    }
+
+    /**
+     * Send an email via Resend HTTP API with an optional Idempotency-Key header so retried
+     * deliveries are safely deduplicated by Resend even if an HTTP response or offset ACK is lost.
+     */
+    public boolean sendEmail(String to, String subject, String htmlBody, String idempotencyKey) {
         if (apiKey == null || apiKey.trim().isEmpty()) {
             log.warn("RESEND_API_KEY is not configured; cannot send email.");
             return false;
@@ -64,10 +72,10 @@ public class ResendEmailService {
             return false;
         }
 
-        return executeSend(to.trim(), subject, htmlBody);
+        return executeSend(to.trim(), subject, htmlBody, idempotencyKey);
     }
 
-    private boolean executeSend(String recipient, String subject, String htmlBody) {
+    private boolean executeSend(String recipient, String subject, String htmlBody, String idempotencyKey) {
         try {
             String jsonPayload = String.format(
                 "{\"from\":\"%s\",\"to\":[\"%s\"],\"subject\":\"%s\",\"html\":\"%s\"}",
@@ -77,10 +85,14 @@ public class ResendEmailService {
                 escapeJson(htmlBody)
             );
 
-            HttpRequest request = HttpRequest.newBuilder()
+            HttpRequest.Builder reqBuilder = HttpRequest.newBuilder()
                     .uri(URI.create(resendApiUrl))
                     .header("Authorization", "Bearer " + apiKey.trim())
-                    .header("Content-Type", "application/json")
+                    .header("Content-Type", "application/json");
+            if (idempotencyKey != null && !idempotencyKey.isBlank()) {
+                reqBuilder.header("Idempotency-Key", idempotencyKey.trim());
+            }
+            HttpRequest request = reqBuilder
                     .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
                     .build();
 
