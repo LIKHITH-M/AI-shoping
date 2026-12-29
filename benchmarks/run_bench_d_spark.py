@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Benchmark D: Single-Process Python vs PySpark (apache/spark:3.5.3-python3 in Docker)
+Benchmark D: Single-Process Python vs DuckDB vs PySpark (apache/spark:3.5.3-python3 in Docker)
 Datasets: 1,000 | 10,000 | 50,000 | 100,000 | 250,000 events
-Runs: 1 warmup + 3 measured runs per size for Python and PySpark
-Measures: Total execution time, Spark startup overhead, post-startup execution time,
+Runs: 1 warmup + 3 measured runs per size
+Measures: Total execution time, startup overhead, post-startup execution time,
           events/sec, and peak memory / CPU consumption.
 """
+import argparse
 import json
 import os
 import statistics
@@ -166,6 +167,25 @@ def measure_python_baseline(dataset_path: Path):
     return json.loads(res.stdout.strip().splitlines()[-1])
 
 
+def measure_duckdb(dataset_path: Path):
+    code = (
+        "import json, time, tracemalloc; "
+        "import sys; sys.path.insert(0, 'analytics'); "
+        "from duckdb_analytics import run_duckdb_batch; "
+        "tracemalloc.start(); "
+        "t0 = time.perf_counter(); "
+        f"stats = run_duckdb_batch('{dataset_path.as_posix()}', 'analytics/output/bench_d_duckdb', db_path=':memory:'); "
+        "wall = (time.perf_counter() - t0) * 1000.0; "
+        "curr, peak = tracemalloc.get_traced_memory(); "
+        "tracemalloc.stop(); "
+        "stats['wallMs'] = round(wall, 2); "
+        "stats['peakPythonMemMB'] = round(peak / (1024*1024), 3); "
+        "print(json.dumps(stats))"
+    )
+    res = run_cmd([sys.executable, "-c", code])
+    return json.loads(res.stdout.strip().splitlines()[-1])
+
+
 def measure_spark_in_container(container_input: str, container_output: str):
     res = run_cmd([
         "docker", "exec", "ecom-spark",
@@ -191,14 +211,19 @@ def measure_spark_in_container(container_input: str, container_output: str):
 
 
 def main():
-    helper = write_spark_helper()
+    parser = argparse.ArgumentParser(description="Benchmark D: Python vs DuckDB vs PySpark")
+    parser.add_argument("--mode", choices=["all", "duckdb"], default="all")
+    args = parser.parse_args()
+
+    helper = write_spark_helper() if args.mode == "all" else None
     sizes = [1000, 10000, 50000, 100000, 250000]
     results = []
 
     try:
-        # Check whether kafka connector jars exist inside ecom-spark
-        jar_check = run_cmd(["docker", "exec", "ecom-spark", "sh", "-c", "ls /opt/spark/jars | grep -i kafka || true"], check=False)
-        kafka_jar_present = bool(jar_check.stdout.strip())
+        kafka_jar_present = False
+        if args.mode == "all":
+            jar_check = run_cmd(["docker", "exec", "ecom-spark", "sh", "-c", "ls /opt/spark/jars | grep -i kafka || true"], check=False)
+            kafka_jar_present = bool(jar_check.stdout.strip())
 
         for n in sizes:
             ds_path = DATA_DIR / f"events_{n}.jsonl"
@@ -208,23 +233,17 @@ def main():
                     for e in evts:
                         f.write(json.dumps(e) + "\n")
 
-            # Warmup
+            # Warmup + 3 runs for Python baseline
             measure_python_baseline(ds_path)
             py_runs = [measure_python_baseline(ds_path) for _ in range(3)]
-
-            c_in = f"/opt/ecom-analytics/data/bench_d/events_{n}.jsonl"
-            c_out = f"/opt/ecom-analytics/output/bench_d_spark_{n}"
-            # Warmup on first dataset only (or per size)
-            if n == 1000:
-                measure_spark_in_container(c_in, c_out)
-            sp_runs = [measure_spark_in_container(c_in, c_out) for _ in range(3)]
-
             py_avg_ms = statistics.mean(r["elapsedMs"] for r in py_runs)
-            sp_total_avg_ms = statistics.mean(r["totalMs"] for r in sp_runs)
-            sp_proc_avg_ms = statistics.mean(r["processingMs"] for r in sp_runs)
-            sp_startup_avg_ms = statistics.mean(r["startupMs"] for r in sp_runs)
 
-            results.append({
+            # Warmup + 3 runs for DuckDB
+            measure_duckdb(ds_path)
+            dk_runs = [measure_duckdb(ds_path) for _ in range(3)]
+            dk_avg_ms = statistics.mean(r["elapsedMs"] for r in dk_runs)
+
+            entry = {
                 "datasetSize": n,
                 "fileSizeMB": round(ds_path.stat().st_size / (1024 * 1024), 2),
                 "python": {
@@ -233,7 +252,27 @@ def main():
                     "avgThroughput": round(statistics.mean(r["throughputEventsPerSec"] for r in py_runs), 2),
                     "peakMemMB": round(max(r["peakPythonMemMB"] for r in py_runs), 3),
                 },
-                "pyspark": {
+                "duckdb": {
+                    "avgElapsedMs": round(dk_avg_ms, 2),
+                    "runsMs": [r["elapsedMs"] for r in dk_runs],
+                    "avgThroughput": round(statistics.mean(r["throughputEventsPerSec"] for r in dk_runs), 2),
+                    "peakPythonMemMB": round(max(r["peakPythonMemMB"] for r in dk_runs), 3),
+                    "speedupVsPython": round(py_avg_ms / max(dk_avg_ms, 1e-6), 3),
+                },
+            }
+
+            if args.mode == "all":
+                c_in = f"/opt/ecom-analytics/data/bench_d/events_{n}.jsonl"
+                c_out = f"/opt/ecom-analytics/output/bench_d_spark_{n}"
+                if n == 1000:
+                    measure_spark_in_container(c_in, c_out)
+                sp_runs = [measure_spark_in_container(c_in, c_out) for _ in range(3)]
+
+                sp_total_avg_ms = statistics.mean(r["totalMs"] for r in sp_runs)
+                sp_proc_avg_ms = statistics.mean(r["processingMs"] for r in sp_runs)
+                sp_startup_avg_ms = statistics.mean(r["startupMs"] for r in sp_runs)
+
+                entry["pyspark"] = {
                     "avgTotalMs": round(sp_total_avg_ms, 2),
                     "avgStartupMs": round(sp_startup_avg_ms, 2),
                     "avgProcessingMs": round(sp_proc_avg_ms, 2),
@@ -241,18 +280,20 @@ def main():
                     "avgTotalThroughput": round(statistics.mean(r["totalThroughput"] for r in sp_runs), 2),
                     "avgProcThroughput": round(statistics.mean(r["procThroughput"] for r in sp_runs), 2),
                     "containerStats": sp_runs[-1].get("containerStats"),
-                },
-                "speedupVsPythonTotal": round(py_avg_ms / sp_total_avg_ms, 3),
-            })
+                }
+                entry["speedupVsPythonTotal"] = round(py_avg_ms / sp_total_avg_ms, 3)
+
+            results.append(entry)
 
         out = {
             "kafka_streaming_jar_bundled": kafka_jar_present,
             "datasets": results,
         }
-        (RESULTS_DIR / "bench_d_summary.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+        out_name = "bench_d_duckdb_summary.json" if args.mode == "duckdb" else "bench_d_summary.json"
+        (RESULTS_DIR / out_name).write_text(json.dumps(out, indent=2), encoding="utf-8")
         print(json.dumps(out, indent=2))
     finally:
-        if helper.exists():
+        if helper and helper.exists():
             helper.unlink()
 
 

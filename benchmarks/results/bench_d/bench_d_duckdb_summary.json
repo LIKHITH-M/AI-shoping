@@ -1,0 +1,130 @@
+{
+  "kafka_streaming_jar_bundled": false,
+  "datasets": [
+    {
+      "datasetSize": 1000,
+      "fileSizeMB": 0.27,
+      "python": {
+        "avgElapsedMs": 26.3,
+        "runsMs": [
+          26.32,
+          25.69,
+          26.89
+        ],
+        "avgThroughput": 38033.46,
+        "peakMemMB": 0.644
+      },
+      "duckdb": {
+        "avgElapsedMs": 79.56,
+        "runsMs": [
+          82.92,
+          65.06,
+          90.69
+        ],
+        "avgThroughput": 12818.9,
+        "peakPythonMemMB": 0.055,
+        "speedupVsPython": 0.331
+      }
+    },
+    {
+      "datasetSize": 10000,
+      "fileSizeMB": 2.69,
+      "python": {
+        "avgElapsedMs": 237.25,
+        "runsMs": [
+          238.01,
+          240.87,
+          232.86
+        ],
+        "avgThroughput": 42157.81,
+        "peakMemMB": 3.904
+      },
+      "duckdb": {
+        "avgElapsedMs": 81.38,
+        "runsMs": [
+          85.61,
+          79.68,
+          78.84
+        ],
+        "avgThroughput": 123048.81,
+        "peakPythonMemMB": 0.075,
+        "speedupVsPython": 2.915
+      }
+    },
+    {
+      "datasetSize": 50000,
+      "fileSizeMB": 13.39,
+      "python": {
+        "avgElapsedMs": 1303.08,
+        "runsMs": [
+          1257.96,
+          1307.59,
+          1343.7
+        ],
+        "avgThroughput": 38398.62,
+        "peakMemMB": 18.485
+      },
+      "duckdb": {
+        "avgElapsedMs": 152.86,
+        "runsMs": [
+          151.65,
+          154.15,
+          152.79
+        ],
+        "avgThroughput": 327103.33,
+        "peakPythonMemMB": 0.075,
+        "speedupVsPython": 8.524
+      }
+    },
+    {
+      "datasetSize": 100000,
+      "fileSizeMB": 26.79,
+      "python": {
+        "avgElapsedMs": 2467.16,
+        "runsMs": [
+          2946.03,
+          2243.73,
+          2211.71
+        ],
+        "avgThroughput": 41242.14,
+        "peakMemMB": 36.84
+      },
+      "duckdb": {
+        "avgElapsedMs": 190.22,
+        "runsMs": [
+          190.91,
+          189.7,
+          190.05
+        ],
+        "avgThroughput": 525711.98,
+        "peakPythonMemMB": 0.075,
+        "speedupVsPython": 12.97
+      }
+    },
+    {
+      "datasetSize": 250000,
+      "fileSizeMB": 66.95,
+      "python": {
+        "avgElapsedMs": 6233.0,
+        "runsMs": [
+          5641.45,
+          6475.27,
+          6582.27
+        ],
+        "avgThroughput": 40301.37,
+        "peakMemMB": 90.467
+      },
+      "duckdb": {
+        "avgElapsedMs": 289.41,
+        "runsMs": [
+          292.98,
+          286.93,
+          288.31
+        ],
+        "avgThroughput": 863902.15,
+        "peakPythonMemMB": 0.075,
+        "speedupVsPython": 21.537
+      }
+    }
+  ]
+}

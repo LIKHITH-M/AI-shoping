@@ -8,12 +8,23 @@
       "invalidRows": 2,
       "duplicateRows": 22,
       "profilesGenerated": 100,
-      "elapsedMs": 22.15,
-      "throughputEventsPerSec": 45143.87
+      "elapsedMs": 23.37,
+      "throughputEventsPerSec": 42792.47
+    },
+    "duckdb": {
+      "engine": "duckdb",
+      "validRows": 1000,
+      "pairCount": 220,
+      "categoryCount": 5,
+      "trendingCount": 18,
+      "pgSynced": false,
+      "dbPath": ":memory:",
+      "elapsedMs": 65.72,
+      "throughputEventsPerSec": 15215.51
     },
     "pyspark": {
       "status": "skipped",
-      "reason": "pyspark package not installed in local Python environment"
+      "reason": "PySpark local execution unavailable on host (Py4JJavaError); use ecom-spark container"
     }
   },
   {
@@ -25,12 +36,23 @@
       "invalidRows": 2,
       "duplicateRows": 327,
       "profilesGenerated": 500,
-      "elapsedMs": 88.62,
-      "throughputEventsPerSec": 112837.65
+      "elapsedMs": 59.82,
+      "throughputEventsPerSec": 167162.02
+    },
+    "duckdb": {
+      "engine": "duckdb",
+      "validRows": 10000,
+      "pairCount": 306,
+      "categoryCount": 5,
+      "trendingCount": 18,
+      "pgSynced": false,
+      "dbPath": ":memory:",
+      "elapsedMs": 65.19,
+      "throughputEventsPerSec": 153395.17
     },
     "pyspark": {
       "status": "skipped",
-      "reason": "pyspark package not installed in local Python environment"
+      "reason": "PySpark local execution unavailable on host (Py4JJavaError); use ecom-spark container"
     }
   },
   {
@@ -42,12 +64,23 @@
       "invalidRows": 2,
       "duplicateRows": 1455,
       "profilesGenerated": 2500,
-      "elapsedMs": 261.39,
-      "throughputEventsPerSec": 191286.59
+      "elapsedMs": 281.02,
+      "throughputEventsPerSec": 177922.2
+    },
+    "duckdb": {
+      "engine": "duckdb",
+      "validRows": 50000,
+      "pairCount": 306,
+      "categoryCount": 5,
+      "trendingCount": 18,
+      "pgSynced": false,
+      "dbPath": ":memory:",
+      "elapsedMs": 136.58,
+      "throughputEventsPerSec": 366096.26
     },
     "pyspark": {
       "status": "skipped",
-      "reason": "pyspark package not installed in local Python environment"
+      "reason": "PySpark local execution unavailable on host (Py4JJavaError); use ecom-spark container"
     }
   }
 ]

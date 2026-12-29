@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Benchmarks the baseline Python personalization pipeline against PySpark batch processing
-across multiple synthetic dataset sizes and records measured results.
+Benchmarks the baseline Python personalization pipeline against DuckDB (embedded OLAP)
+and PySpark batch processing across multiple synthetic dataset sizes.
 """
 import json
 from pathlib import Path
@@ -14,6 +14,13 @@ def main() -> int:
     tmp_dir = Path("analytics/data/bench")
     tmp_dir.mkdir(parents=True, exist_ok=True)
     results = []
+
+    try:
+        import duckdb  # noqa: F401
+        from duckdb_analytics import run_duckdb_batch
+        duckdb_available = True
+    except ImportError:
+        duckdb_available = False
 
     try:
         import pyspark  # noqa: F401
@@ -31,9 +38,24 @@ def main() -> int:
         base_stats = run_baseline(dataset_path, Path("analytics/output/bench"))
         entry = {"datasetSize": n, "baseline": base_stats}
 
+        if duckdb_available:
+            entry["duckdb"] = run_duckdb_batch(
+                str(dataset_path),
+                "analytics/output/bench_duckdb",
+                db_path=":memory:",
+            )
+        else:
+            entry["duckdb"] = {"status": "skipped", "reason": "duckdb package not installed"}
+
         if spark_available:
-            from spark_pipeline import run_spark_batch
-            entry["pyspark"] = run_spark_batch(str(dataset_path), "analytics/output/bench_spark")
+            try:
+                from spark_pipeline import run_spark_batch
+                entry["pyspark"] = run_spark_batch(str(dataset_path), "analytics/output/bench_spark")
+            except Exception as exc:
+                entry["pyspark"] = {
+                    "status": "skipped",
+                    "reason": f"PySpark local execution unavailable on host ({type(exc).__name__}); use ecom-spark container",
+                }
         else:
             entry["pyspark"] = {"status": "skipped", "reason": "pyspark package not installed in local Python environment"}
 

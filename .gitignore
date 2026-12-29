@@ -136,6 +136,8 @@ frontend/blob-report/
 analytics/data/
 analytics/output/bench/
 analytics/output/bench_d_*/
+analytics/output/*.duckdb
+analytics/output/*.duckdb.wal
 
 # Benchmark transient artifacts (keep JSON results & baseline snapshots)
 benchmarks/results/*.log
