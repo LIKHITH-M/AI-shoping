@@ -38,24 +38,42 @@ class AnalyticsRecommendationAndAuthCacheTest {
     @Autowired
     private ProductRepo productRepo;
 
+    @Autowired(required = false)
+    private CacheManager cacheManager;
+
     private Product anchor;
+    private Product sameCategoryPeer;
     private Product companion;
+
+    private void clearFbtCache() {
+        if (cacheManager != null) {
+            try {
+                Cache fbtCache = cacheManager.getCache("product_fbt");
+                if (fbtCache != null) {
+                    fbtCache.clear();
+                }
+            } catch (RuntimeException ignored) {
+                // Redis is absent in CI/unit test environments; AOP fallback handles it gracefully
+            }
+        }
+    }
 
     @BeforeEach
     void setup() {
         pairRepo.deleteAll();
-        List<Product> all = productRepo.findAll();
-        if (all.size() >= 3) {
-            anchor = all.get(0);
-            companion = all.stream()
-                    .filter(p -> p.getId() != anchor.getId() && !p.getCategory().equalsIgnoreCase(anchor.getCategory()))
-                    .findFirst()
-                    .orElse(all.get(1));
-        } else {
-            anchor = productRepo.save(makeProduct("Test Anchor", "Electronics"));
-            companion = productRepo.save(makeProduct("Test Mouse", "Accessories"));
-            productRepo.save(makeProduct("Test Monitor", "Electronics"));
+        clearFbtCache();
+
+        List<Product> staleFbt = productRepo.findAll().stream()
+                .filter(p -> "FBT-Electronics".equals(p.getCategory()) || "FBT-Accessories".equals(p.getCategory()))
+                .toList();
+        if (!staleFbt.isEmpty()) {
+            productRepo.deleteAllInBatch(staleFbt);
         }
+
+        // Always create isolated products so category fallback does not depend on shared H2 state/order
+        anchor = productRepo.save(makeProduct("FBT Test Anchor", "FBT-Electronics"));
+        sameCategoryPeer = productRepo.save(makeProduct("FBT Test Monitor", "FBT-Electronics"));
+        companion = productRepo.save(makeProduct("FBT Test Mouse", "FBT-Accessories"));
     }
 
     private Product makeProduct(String name, String category) {
@@ -75,11 +93,12 @@ class AnalyticsRecommendationAndAuthCacheTest {
         // 1. Cold-start fallback when analytics_product_pairs has no entries for anchor
         FrequentlyBoughtTogetherDTO fallback = recommendationService.getFrequentlyBoughtTogether(anchor.getId(), 4);
         assertEquals("category-fallback", fallback.getSource());
-        assertFalse(fallback.getItems().isEmpty());
+        assertEquals(1, fallback.getItems().size());
+        assertEquals(sameCategoryPeer.getId(), fallback.getItems().get(0).getId());
         assertTrue(fallback.getItems().stream().noneMatch(i -> i.getId() == anchor.getId()));
         assertTrue(fallback.getItems().stream().allMatch(i -> i.getCategory().equalsIgnoreCase(anchor.getCategory())));
 
-        // 2. Populated Spark FP-Growth rule overrides fallback
+        // 2. Populated Spark FP-Growth rule overrides fallback (clear cache so updated pairs are read)
         AnalyticsProductPair pair = new AnalyticsProductPair();
         pair.setProductId(anchor.getId());
         pair.setRecommendedProductId(companion.getId());
@@ -89,6 +108,7 @@ class AnalyticsRecommendationAndAuthCacheTest {
         pair.setSource("fpgrowth");
         pair.setUpdatedAt(new Date());
         pairRepo.save(pair);
+        clearFbtCache();
 
         FrequentlyBoughtTogetherDTO analytics = recommendationService.getFrequentlyBoughtTogether(anchor.getId(), 4);
         assertEquals("fpgrowth", analytics.getSource());
